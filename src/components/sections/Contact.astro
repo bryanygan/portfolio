@@ -41,8 +41,32 @@ const accessKey = import.meta.env.PUBLIC_WEB3FORMS_ACCESS_KEY;
           </div>
         </div>
         <p class="text-gray-600 dark:text-gray-300 text-lg leading-relaxed pt-2">
-          I'm always excited to connect with fellow developers, potential collaborators, and anyone interested in discussing software engineering, design patterns, or cool project ideas. Whether you have a question, an opportunity, or just want to say hi, I'd love to hear from you!
+          I'm always excited to connect with developers, IT and security professionals, and potential collaborators. Whether you have a question, an opportunity, or just want to say hi, I'd love to hear from you!
         </p>
+        <div class="flex flex-wrap gap-3 pt-2">
+          <a
+            href="https://github.com/bryanygan"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-primary text-primary hover:bg-primary/10 font-medium transition-colors"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
+            </svg>
+            GitHub
+          </a>
+          <a
+            href="https://www.linkedin.com/in/bryanygan/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-primary text-primary hover:bg-primary/10 font-medium transition-colors"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/>
+            </svg>
+            LinkedIn
+          </a>
+        </div>
       </div>
     </Card>
 
@@ -54,7 +78,16 @@ const accessKey = import.meta.env.PUBLIC_WEB3FORMS_ACCESS_KEY;
         class="space-y-6"
       >
         <input type="hidden" name="access_key" value={accessKey} />
-        <input type="hidden" name="redirect" value="https://web3forms.com/success" />
+        <input type="hidden" name="subject" value="New message from bryangan.com" />
+        {/* Web3Forms honeypot — if a bot fills this, the submission is rejected server-side. */}
+        <input
+          type="checkbox"
+          name="botcheck"
+          tabindex="-1"
+          autocomplete="off"
+          aria-hidden="true"
+          style="position:absolute;left:-10000px;width:1px;height:1px;opacity:0;"
+        />
         <div>
           <label for="name" class="block text-sm font-medium mb-1"
             >Name</label
@@ -84,7 +117,7 @@ const accessKey = import.meta.env.PUBLIC_WEB3FORMS_ACCESS_KEY;
 
         <div>
           <label for="phone" class="block text-sm font-medium mb-1"
-            >Phone</label
+            >Phone <span class="text-gray-500 dark:text-gray-400 font-normal">(optional)</span></label
           >
           <input
             type="tel"
@@ -112,11 +145,14 @@ const accessKey = import.meta.env.PUBLIC_WEB3FORMS_ACCESS_KEY;
         <div>
           <button
             type="submit"
-            class="w-full bg-primary hover:bg-primary/90 text-white py-3 px-6 rounded-lg font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-primary/50"
+            id="contact-submit"
+            class="w-full bg-primary hover:bg-primary/90 disabled:opacity-60 disabled:cursor-not-allowed text-white py-3 px-6 rounded-lg font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-primary/50"
           >
             Send Message
           </button>
         </div>
+
+        <p id="contact-status" role="status" aria-live="polite" class="hidden text-sm font-medium"></p>
       </form>
     </Card>
   </div>
@@ -124,41 +160,62 @@ const accessKey = import.meta.env.PUBLIC_WEB3FORMS_ACCESS_KEY;
 
 <script>
   document.addEventListener('DOMContentLoaded', () => {
-    const phoneInput = document.getElementById('phone') as HTMLInputElement;
+    const form = document.getElementById('contact-form') as HTMLFormElement | null;
+    const phoneInput = document.getElementById('phone') as HTMLInputElement | null;
+    const submitBtn = document.getElementById('contact-submit') as HTMLButtonElement | null;
+    const status = document.getElementById('contact-status') as HTMLParagraphElement | null;
+    if (!form || !submitBtn || !status) return;
 
-    if (phoneInput) {
-      phoneInput.addEventListener('input', (e) => {
-        const input = e.target as HTMLInputElement;
-        const value = input.value.replace(/\D/g, ''); // Remove all non-digits
+    const showStatus = (message: string, ok: boolean) => {
+      status.textContent = message;
+      status.classList.remove('hidden', 'text-green-600', 'dark:text-green-400', 'text-red-600', 'dark:text-red-400');
+      status.classList.add(...(ok ? ['text-green-600', 'dark:text-green-400'] : ['text-red-600', 'dark:text-red-400']));
+    };
 
-        let formattedValue = '';
+    // Auto-format the optional phone number as (123) 456-7890
+    phoneInput?.addEventListener('input', () => {
+      const value = phoneInput.value.replace(/\D/g, '');
+      let formatted = '';
+      if (value.length > 0) formatted = '(' + value.substring(0, 3);
+      if (value.length >= 4) formatted += ') ' + value.substring(3, 6);
+      if (value.length >= 7) formatted += '-' + value.substring(6, 10);
+      phoneInput.value = formatted;
+    });
 
-        if (value.length > 0) {
-          formattedValue = '(' + value.substring(0, 3);
-        }
-        if (value.length >= 4) {
-          formattedValue += ') ' + value.substring(3, 6);
-        }
-        if (value.length >= 7) {
-          formattedValue += '-' + value.substring(6, 10);
-        }
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
 
-        input.value = formattedValue;
-      });
-
-      // Validate on form submit
-      const form = document.getElementById('contact-form') as HTMLFormElement;
-      if (form) {
-        form.addEventListener('submit', (e) => {
-          const phoneValue = phoneInput.value.replace(/\D/g, '');
-
-          if (phoneInput.value && phoneValue.length !== 10) {
-            e.preventDefault();
-            alert('Please enter a valid 10-digit phone number');
-            phoneInput.focus();
-          }
-        });
+      if (phoneInput && phoneInput.value && phoneInput.value.replace(/\D/g, '').length !== 10) {
+        showStatus('Please enter a valid 10-digit phone number, or leave it blank.', false);
+        phoneInput.focus();
+        return;
       }
-    }
+
+      const originalLabel = submitBtn.textContent;
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Sending...';
+      status.classList.add('hidden');
+
+      try {
+        const response = await fetch(form.action, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify(Object.fromEntries(new FormData(form))),
+        });
+        const result = await response.json().catch(() => ({}));
+
+        if (response.ok && result.success) {
+          form.reset();
+          showStatus("Thanks! Your message was sent. I'll get back to you soon.", true);
+        } else {
+          showStatus(result.message || 'Something went wrong. Please try again or email me directly.', false);
+        }
+      } catch {
+        showStatus('Network error. Please try again or email me directly at bg@bryangan.com.', false);
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = originalLabel;
+      }
+    });
   });
 </script>
