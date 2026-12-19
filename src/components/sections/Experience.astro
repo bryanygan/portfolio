@@ -43,9 +43,15 @@ const experiences: Experience[] = [
       experiences.map(({ company, logo, position, period, description }) => (
         <Card hover={true} class="h-full">
           <div class="p-6 flex flex-col h-full">
+<<<<<<< HEAD
             <div class="flex items-center mb-4 min-h-[80px]">
               <div class="w-12 h-12 bg-gray-100 dark:bg-gray-800 rounded-lg overflow-hidden flex items-center justify-center mr-4 flex-shrink-0">
                 <img src={logo} alt={company} class="w-10 h-10 object-contain" loading="lazy" />
+=======
+            <div class="flex items-center mb-4">
+              <div class="w-12 h-12 bg-gray-100 dark:bg-gray-800 rounded-lg overflow-hidden flex items-center justify-center mr-4">
+                <img src={logo} alt="" width="40" height="40" class="w-10 h-10 object-contain" loading="lazy" aria-hidden="true" />
+>>>>>>> origin/claude/code-review-security-audit-Yt3r7
               </div>
               <div>
                 <h3 class="font-bold text-xl">{company}</h3>
