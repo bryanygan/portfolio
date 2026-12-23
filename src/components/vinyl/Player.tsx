@@ -1,0 +1,128 @@
+import { useEffect, useRef, useState, type Dispatch } from 'react';
+import { useArrival } from './arrival';
+import { Clip } from './Clip';
+import { Grip } from './Sheet';
+import { LuArrowUpRight, LuCheck, LuLink, LuPause, LuPlay, LuSkipBack, LuSkipForward, LuVideo, LuX } from 'react-icons/lu';
+import { at, cue, sets, videos } from './catalog';
+import type { Action, Deck } from './transport';
+import type { LiveTrack, Ref, Release, Track } from './types';
+
+export const day = (date: string, year = true) => new Date(date + 'T12:00').toLocaleDateString('en-US',
+  { month: 'short', day: 'numeric', ...(year && { year: 'numeric' }) });
+const month = (date: string) => new Date(date + 'T12:00').toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+const clock = (time: string) => new Date('2000-01-01T' + time).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+export const pressed = (r: Release) => r.pressing.name ?? (r.edition?.replace(/,?\s*(Gatefold|180 ?g(ram)?|Alternat\S+ (Cover|Artwork)( \d)?|Alt Cover|Cover \d)\b,?\s*/gi, ' ').trim() || 'Black');
+
+export function Swatch({ record }: { record: Release }) {
+  const { colors: [a, b = a, c = b], opacity } = record.pressing;
+  return <i className="swatch" aria-hidden="true" style={{ background: `conic-gradient(${a}, ${b}, ${a}, ${c}, ${a})`, opacity: Math.max(.6, opacity) }} />;
+}
+
+function Footage({ track, playing, sound }: { track: LiveTrack; playing: boolean; sound: boolean }) {
+  return (
+    <figure className="footage">
+      <Clip src={`${videos}/vinyl/live/${track.clip}.mp4`} poster={`/vinyl/live/${track.clip}.webp`} label={`${track.title} on stage`} {...{ playing, sound }} />
+      <figcaption>Filmed by me</figcaption>
+    </figure>
+  );
+}
+
+function Share({ id }: { id: string }) {
+  const [copied, setCopied] = useState(false);
+  useEffect(() => {
+    if (!copied) return;
+    const timer = window.setTimeout(() => setCopied(false), 1800);
+    return () => window.clearTimeout(timer);
+  }, [copied]);
+  return <button onClick={() => navigator.clipboard?.writeText(location.origin + location.pathname + '#' + id).then(() => setCopied(true), () => {})}>
+    {copied ? <LuCheck /> : <LuLink />}<span role="status">{copied ? 'Copied' : 'Copy link'}</span></button>;
+}
+
+function Notes({ track, id, playing, sound, owned, dig, play }: { track: Track; id: string; playing: boolean; sound: boolean; owned: number; dig: () => void; play: (to: Ref) => void }) {
+  if ('story' in track) return (
+    <>
+      <p>{track.story}</p>
+      <div className="links"><a href={track.url} target="_blank" rel="noreferrer">{track.link} <LuArrowUpRight /></a><Share key={id} id={id} /></div>
+    </>
+  );
+  if (!('date' in track)) return null;
+  const { post } = track, others = sets.filter(s => s.track.title === track.title && s.track.date !== track.date);
+  return (
+    <div className="live-cut" data-bare={!track.clip} data-wide={track.wide}>
+      {track.clip && <Footage key={track.clip} {...{ track, playing, sound }} />}
+      <div className="facts">
+        <p><b>{day(track.date)}</b>{track.venue && <>{track.venue}<br /></>}{track.city}</p>
+        {track.start ? <p>Scheduled for {clock(track.start)}{track.stage && (track.stage === 'The Grove' ? ' at The Grove' : ` on the ${track.stage} stage`)}</p> : track.tour && <p>{track.tour}</p>}
+        {track.opener && track.closer && <p>Opened with <em>{track.opener}</em>, closed with <em>{track.closer}</em>.</p>}
+        {track.plays && <p>{track.plays.toLocaleString('en-US')} plays on Last.fm</p>}
+        {others.length > 0 && <p className="again">Seen {others.length > 1 ? others.length + 1 + ' times' : 'twice'}, also in {others.map(o => <button key={o.track.date} onClick={() => play(o.ref)}>{month(o.track.date)}</button>)}</p>}
+        <div className="links">
+          {post && <a href={post.url} target="_blank" rel="noreferrer">TikTok, {post.views} views <LuArrowUpRight /></a>}
+          {track.setlist && <a href={track.setlist} target="_blank" rel="noreferrer">Setlist <LuArrowUpRight /></a>}
+          {owned > 0 && <button onClick={dig}>{owned} in my crate</button>}
+          <Share key={id} id={id} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+interface Props {
+  deck: Deck; dispatch: Dispatch<Action>; play: (to: Ref) => void; sound: boolean; hover: number | null;
+  shelf: Release[]; dig: (artist: string) => void; back: () => void;
+}
+export const ownedBy = (shelf: Release[], artist: string) => {
+  const name = artist.toLowerCase();
+  return shelf.filter(r => r.artist.toLowerCase().split(/, | & | hosted by | with /).includes(name));
+};
+
+export function Player({ deck, dispatch, play, sound, hover, shelf, dig, back }: Props) {
+  const list = useRef<HTMLOListElement>(null);
+  const panel = useArrival('deck');
+  const want = deck.want;
+  const record = want?.record ?? deck.record;
+  const side = want?.side ?? deck.side, index = want?.track ?? deck.track;
+  useEffect(() => {
+    const box = list.current, row = box?.children[index] as HTMLElement | undefined;
+    if (box && row) box.scrollTo({ top: row.offsetTop - box.clientHeight / 2 + row.clientHeight / 2, behavior: 'smooth' });
+  }, [record, side, index]);
+  if (!record) return null;
+  const { tracks } = record.sides[side], track = tracks[index];
+  const playing = deck.phase === 'playing', paused = deck.phase === 'raised';
+  const flat = record.sides.flatMap((s, i) => s.tracks.map((_, j) => at(record, i, j)));
+  const spot = flat.findIndex(f => f.side === side && f.track === index);
+  const step = (by: number) => play(flat[(spot + by + flat.length) % flat.length]);
+
+  return (
+    <section ref={panel} className="panel player" aria-label="Turntable" data-phase={deck.phase}>
+      <Grip />
+      <div className="now">
+        <img src={record.cover} alt="" width="56" height="56" />
+        <div><b>{record.title}</b><span><Swatch record={record} />{pressed(record)}</span></div>
+        <button className="icon" aria-label="Back to the crates" onClick={back}><LuX /></button>
+      </div>
+      <div className="song" aria-live="polite">
+        <h2>{track.title}</h2>
+        {record.crate === 'shelf' && <p className="by">{record.artist}</p>}
+        <Notes {...{ track, playing, sound, play }} id={cue(at(record, side, index))} owned={'date' in track ? ownedBy(shelf, track.title).length : 0} dig={() => dig(track.title)} />
+      </div>
+      <div className="transport">
+        <button className="icon" aria-label="Previous track" onClick={() => step(-1)}><LuSkipBack /></button>
+        <button className="icon main" aria-label={playing ? 'Pause' : 'Play'} disabled={!playing && !paused} onClick={() => dispatch({ type: 'toggle' })}>
+          {paused ? <LuPlay /> : <LuPause />}
+        </button>
+        <button className="icon" aria-label="Next track" onClick={() => step(1)}><LuSkipForward /></button>
+        {record.sides.length > 1 && <div className="sides" role="group" aria-label="Side">
+          {record.sides.map((s, i) => <button key={s.name} aria-pressed={i === side} aria-label={'Side ' + s.name} onClick={() => i !== side && play(at(record, i))}>{s.name}</button>)}
+        </div>}
+      </div>
+      <ol className="tracks" ref={list} tabIndex={-1}>
+        {tracks.map((t, i) => (
+          <li key={i}><button aria-current={i === index ? 'true' : undefined} data-hover={hover === i} onClick={() => play(at(record, side, i))}>
+            <span>{record.sides[side].name}{i + 1}</span><b>{t.title}{'date' in t && t.clip && <LuVideo aria-label="Has a video" />}</b>{'date' in t && <time dateTime={t.date}>{record.group === 'festival' ? day(t.date, false) : month(t.date)}</time>}
+          </button></li>
+        ))}
+      </ol>
+    </section>
+  );
+}

@@ -1,0 +1,2964 @@
+[
+ {
+  "id": "gov-ball-2026",
+  "group": "festival",
+  "title": "Gov Ball 2026",
+  "years": "2026",
+  "nights": 3,
+  "pressing": {
+   "kind": "swirl",
+   "colors": [
+    "#ffcf33",
+    "#ff6138",
+    "#2d62c9"
+   ],
+   "opacity": 1,
+   "name": "Tri-colour smear"
+  },
+  "ink": "#1b4c9c",
+  "paper": "#ffe27a",
+  "sides": [
+   {
+    "name": "A",
+    "tracks": [
+     {
+      "title": "A$AP Rocky",
+      "date": "2026-06-07",
+      "venue": "Flushing Meadows Corona Park",
+      "city": "New York",
+      "stage": "GovBallNYC",
+      "start": "20:45",
+      "genre": "hip hop",
+      "family": "Hip hop",
+      "songs": 18,
+      "opener": "Grim Freestyle",
+      "closer": "Jukebox Joints",
+      "setlist": "https://www.setlist.fm/setlist/aap-rocky/2026/flushing-meadows-corona-park-queens-ny-2b4d4cda.html",
+      "plays": 979,
+      "clip": "asap-rocky-260607"
+     },
+     {
+      "title": "JENNIE",
+      "date": "2026-06-07",
+      "venue": "Flushing Meadows Corona Park",
+      "city": "New York",
+      "stage": "Snapchat",
+      "start": "19:45",
+      "genre": "k-pop",
+      "family": "K-pop",
+      "post": {
+       "url": "https://www.tiktok.com/@bghyped/video/7648850770573397278",
+       "views": "716"
+      },
+      "songs": 17,
+      "opener": "Filter",
+      "closer": "like JENNIE",
+      "setlist": "https://www.setlist.fm/setlist/jennie/2026/flushing-meadows-corona-park-queens-ny-234d4cd3.html",
+      "plays": 10,
+      "clip": "jennie-260607"
+     },
+     {
+      "title": "Dominic Fike",
+      "date": "2026-06-07",
+      "venue": "Flushing Meadows Corona Park",
+      "city": "New York",
+      "stage": "GovBallNYC",
+      "start": "18:45",
+      "genre": "alternative pop",
+      "family": "Pop",
+      "songs": 17,
+      "opener": "How Much Is Weed?",
+      "closer": "Mama's Boy",
+      "setlist": "https://www.setlist.fm/setlist/dominic-fike/2026/flushing-meadows-corona-park-queens-ny-234d4c83.html",
+      "plays": 15,
+      "times": 2
+     },
+     {
+      "title": "Hot Mulligan",
+      "date": "2026-06-07",
+      "venue": "Flushing Meadows Corona Park",
+      "city": "New York",
+      "tour": "2026 June Tour",
+      "stage": "The Grove",
+      "start": "18:15",
+      "genre": "emo",
+      "family": "Rock & indie",
+      "songs": 4,
+      "opener": "How Do You Know It's Not Armadillo Shells?",
+      "closer": "*Equip Sunglasses*",
+      "setlist": "https://www.setlist.fm/setlist/hot-mulligan/2026/flushing-meadows-corona-park-queens-ny-3b4d4c84.html",
+      "clip": "hot-mulligan-260607"
+     },
+     {
+      "title": "Clipse",
+      "date": "2026-06-07",
+      "venue": "Flushing Meadows Corona Park",
+      "city": "New York",
+      "stage": "Snapchat",
+      "start": "17:45",
+      "genre": "hip hop",
+      "family": "Hip hop",
+      "songs": 14,
+      "opener": "Chains & Whips",
+      "closer": "So Far Ahead",
+      "setlist": "https://www.setlist.fm/setlist/clipse/2026/flushing-meadows-corona-park-queens-ny-334d4cd5.html",
+      "clip": "clipse-260607"
+     },
+     {
+      "title": "Khamari",
+      "date": "2026-06-07",
+      "venue": "Flushing Meadows Corona Park",
+      "city": "New York",
+      "stage": "The Grove",
+      "start": "17:00",
+      "genre": "r&b",
+      "family": "R&B",
+      "songs": 13,
+      "opener": "He Said, She Said",
+      "closer": "These Four Walls",
+      "setlist": "https://www.setlist.fm/setlist/khamari/2026/flushing-meadows-corona-park-queens-ny-534d4f71.html",
+      "clip": "khamari-260607"
+     },
+     {
+      "title": "Geese",
+      "date": "2026-06-07",
+      "venue": "Flushing Meadows Corona Park",
+      "city": "New York",
+      "stage": "GovBallNYC",
+      "start": "16:45",
+      "genre": "indie rock",
+      "family": "Rock & indie",
+      "songs": 12,
+      "opener": "Husbands",
+      "closer": "Trinidad",
+      "setlist": "https://www.setlist.fm/setlist/geese/2026/flushing-meadows-corona-park-queens-ny-334d4c81.html",
+      "clip": "geese-260607"
+     },
+     {
+      "title": "Blood Orange",
+      "date": "2026-06-07",
+      "venue": "Flushing Meadows Corona Park",
+      "city": "New York",
+      "tour": "Essex Honey",
+      "stage": "Snapchat",
+      "start": "16:00",
+      "genre": "indie pop",
+      "family": "Pop",
+      "songs": 12,
+      "opener": "How Soon Is Now?",
+      "closer": "Champagne Coast",
+      "setlist": "https://www.setlist.fm/setlist/blood-orange/2026/flushing-meadows-corona-park-queens-ny-3b4d4ca8.html",
+      "plays": 3,
+      "clip": "blood-orange-260607"
+     },
+     {
+      "title": "Fcukers",
+      "date": "2026-06-07",
+      "venue": "Flushing Meadows Corona Park",
+      "city": "New York",
+      "stage": "The Grove",
+      "start": "15:45",
+      "genre": "electro house",
+      "family": "Electronic",
+      "songs": 15,
+      "opener": "Mothers",
+      "closer": "Bon Bon",
+      "setlist": "https://www.setlist.fm/setlist/fcukers/2026/flushing-meadows-corona-park-queens-ny-534d4f7d.html",
+      "plays": 1,
+      "clip": "fcukers-260607"
+     },
+     {
+      "title": "Holly Humberstone",
+      "date": "2026-06-07",
+      "venue": "Flushing Meadows Corona Park",
+      "city": "New York",
+      "tour": "Cruel World",
+      "stage": "GovBallNYC",
+      "start": "15:15",
+      "genre": "pop",
+      "family": "Pop",
+      "songs": 6,
+      "opener": "Cruel World",
+      "closer": "White Noise",
+      "setlist": "https://www.setlist.fm/setlist/holly-humberstone/2026/flushing-meadows-corona-park-queens-ny-4b4d4f7e.html",
+      "clip": "holly-humberstone-260607"
+     },
+     {
+      "title": "Between Friends",
+      "date": "2026-06-07",
+      "venue": "Flushing Meadows Corona Park",
+      "city": "New York",
+      "stage": "The Grove",
+      "start": "14:30",
+      "genre": "electronic",
+      "family": "Electronic",
+      "songs": 7,
+      "opener": "You & Me Time",
+      "closer": "JAM !",
+      "setlist": "https://www.setlist.fm/setlist/between-friends/2026/flushing-meadows-corona-park-queens-ny-5b4d4f70.html"
+     },
+     {
+      "title": "Japanese Breakfast",
+      "date": "2026-06-07",
+      "venue": "Flushing Meadows Corona Park",
+      "city": "New York",
+      "stage": "Snapchat",
+      "start": "14:30",
+      "genre": "indie rock",
+      "family": "Rock & indie",
+      "songs": 12,
+      "opener": "Paprika",
+      "closer": "Everybody Wants to Love You",
+      "setlist": "https://www.setlist.fm/setlist/japanese-breakfast/2026/flushing-meadows-corona-park-queens-ny-3b4d4cd4.html",
+      "plays": 1
+     },
+     {
+      "title": "Slayyyter",
+      "date": "2026-06-07",
+      "venue": "Flushing Meadows Corona Park",
+      "city": "New York",
+      "stage": "GovBallNYC",
+      "start": "13:45",
+      "genre": "pop",
+      "family": "Pop",
+      "post": {
+       "url": "https://www.tiktok.com/@bghyped/video/7715180653893012766",
+       "views": "1.2K"
+      },
+      "songs": 9,
+      "opener": "DANCE...",
+      "closer": "BEAT UP CHANEL$",
+      "setlist": "https://www.setlist.fm/setlist/slayyyter/2026/flushing-meadows-corona-park-queens-ny-434d4f77.html",
+      "plays": 96,
+      "clip": "slayyyter-260607"
+     },
+     {
+      "title": "Rachel Chinouriri",
+      "date": "2026-06-07",
+      "venue": "Flushing Meadows Corona Park",
+      "city": "New York",
+      "stage": "Snapchat",
+      "start": "13:00",
+      "genre": "alternative pop",
+      "family": "Pop",
+      "songs": 4,
+      "opener": "AAAHHH!!!",
+      "closer": "All I Ever Asked",
+      "setlist": "https://www.setlist.fm/setlist/rachel-chinouriri/2026/flushing-meadows-corona-park-queens-ny-4b4d4f72.html",
+      "clip": "rachel-chinouriri-260607"
+     }
+    ]
+   },
+   {
+    "name": "B",
+    "tracks": [
+     {
+      "title": "Stray Kids",
+      "date": "2026-06-06",
+      "venue": "Flushing Meadows Corona Park",
+      "city": "New York",
+      "stage": "GovBallNYC",
+      "start": "18:15",
+      "genre": "k-pop",
+      "family": "K-pop",
+      "post": {
+       "url": "https://www.tiktok.com/@bghyped/video/7648438106273746206",
+       "views": "4.3K"
+      },
+      "songs": 18,
+      "opener": "TOPLINE",
+      "closer": "MIROH",
+      "setlist": "https://www.setlist.fm/setlist/stray-kids/2026/flushing-meadows-corona-park-queens-ny-2b4d4ce6.html",
+      "plays": 6,
+      "clip": "stray-kids-260606"
+     },
+     {
+      "title": "Major Lazer",
+      "date": "2026-06-06",
+      "venue": "Flushing Meadows Corona Park",
+      "city": "New York",
+      "stage": "Snapchat",
+      "start": "17:30",
+      "genre": "dancehall",
+      "family": "Electronic",
+      "plays": 6,
+      "clip": "major-lazer-260606"
+     },
+     {
+      "title": "Snow Strippers",
+      "date": "2026-06-06",
+      "venue": "Flushing Meadows Corona Park",
+      "city": "New York",
+      "stage": "The Grove",
+      "start": "16:50",
+      "genre": "electronic",
+      "family": "Electronic",
+      "songs": 12,
+      "opener": "So What If I'm a Freak",
+      "closer": "Under Your Spell",
+      "setlist": "https://www.setlist.fm/setlist/snow-strippers/2026/flushing-meadows-corona-park-queens-ny-234d4c9b.html",
+      "plays": 28,
+      "clip": "snow-strippers-260606"
+     },
+     {
+      "title": "Jane Remover",
+      "date": "2026-06-06",
+      "venue": "Flushing Meadows Corona Park",
+      "city": "New York",
+      "tour": "Live Exhibit",
+      "stage": "The Grove",
+      "start": "15:50",
+      "genre": "digicore",
+      "family": "Electronic",
+      "post": {
+       "url": "https://www.tiktok.com/@bghyped/video/7648404538143116574",
+       "views": "341.2K"
+      },
+      "songs": 7,
+      "opener": "angels in camo",
+      "closer": "Dancing with your eyes closed",
+      "setlist": "https://www.setlist.fm/setlist/jane-remover/2026/flushing-meadows-corona-park-queens-ny-234d4c93.html",
+      "plays": 586,
+      "clip": "jane-remover-260606"
+     },
+     {
+      "title": "2hollis",
+      "date": "2026-06-06",
+      "venue": "Flushing Meadows Corona Park",
+      "city": "New York",
+      "stage": "GovBallNYC",
+      "start": "15:15",
+      "genre": "cloud rap",
+      "family": "Hip hop",
+      "post": {
+       "url": "https://www.tiktok.com/@bghyped/video/7648451040362106142",
+       "views": "80.8K"
+      },
+      "songs": 16,
+      "opener": "sidekick",
+      "closer": "Daisy",
+      "setlist": "https://www.setlist.fm/setlist/2hollis/2026/flushing-meadows-corona-park-queens-ny-3b4d4cc8.html",
+      "plays": 541,
+      "times": 2,
+      "clip": "2hollis-260606"
+     },
+     {
+      "title": "Wisp",
+      "date": "2026-06-06",
+      "venue": "Flushing Meadows Corona Park",
+      "city": "New York",
+      "stage": "GovBallNYC",
+      "start": "14:00",
+      "genre": "shoegaze",
+      "family": "Rock & indie",
+      "post": {
+       "url": "https://www.tiktok.com/@bghyped/video/7656830403319319839",
+       "views": "958"
+      },
+      "songs": 6,
+      "opener": "Pandora",
+      "closer": "Your face",
+      "setlist": "https://www.setlist.fm/setlist/wisp/2026/flushing-meadows-corona-park-queens-ny-2b4d4c96.html",
+      "plays": 16,
+      "times": 2,
+      "clip": "wisp-260606"
+     }
+    ]
+   },
+   {
+    "name": "C",
+    "tracks": [
+     {
+      "title": "Lorde",
+      "date": "2026-06-05",
+      "venue": "Flushing Meadows Corona Park",
+      "city": "New York",
+      "stage": "GovBallNYC",
+      "start": "20:30",
+      "genre": "pop",
+      "family": "Pop",
+      "post": {
+       "url": "https://www.tiktok.com/@bghyped/video/7648125897907752205",
+       "views": "55.6K"
+      },
+      "plays": 24,
+      "clip": "lorde-260605"
+     },
+     {
+      "title": "Baby Keem",
+      "date": "2026-06-05",
+      "venue": "Flushing Meadows Corona Park",
+      "city": "New York",
+      "tour": "CA$INO",
+      "stage": "Snapchat",
+      "start": "19:30",
+      "genre": "hip hop",
+      "family": "Hip hop",
+      "songs": 16,
+      "opener": "Ca$ino",
+      "closer": "16",
+      "setlist": "https://www.setlist.fm/setlist/baby-keem/2026/flushing-meadows-corona-park-queens-ny-3b4d4cd8.html",
+      "plays": 740,
+      "clip": "baby-keem-260605",
+      "wide": true
+     },
+     {
+      "title": "Katseye",
+      "date": "2026-06-05",
+      "venue": "Flushing Meadows Corona Park",
+      "city": "New York",
+      "stage": "GovBallNYC",
+      "start": "18:35",
+      "genre": "pop",
+      "family": "Pop",
+      "post": {
+       "url": "https://www.tiktok.com/@bghyped/video/7648137982137928973",
+       "views": "1.8K"
+      },
+      "songs": 14,
+      "opener": "PINKY UP",
+      "closer": "Gnarly",
+      "setlist": "https://www.setlist.fm/setlist/katseye/2026/flushing-meadows-corona-park-queens-ny-2b4d4cde.html",
+      "plays": 45,
+      "clip": "katseye-260605"
+     },
+     {
+      "title": "Pierce The Veil",
+      "date": "2026-06-05",
+      "venue": "Flushing Meadows Corona Park",
+      "city": "New York",
+      "stage": "Snapchat",
+      "start": "17:30",
+      "genre": "post-hardcore",
+      "family": "Rock & indie",
+      "plays": 28,
+      "clip": "pierce-the-veil-260605"
+     },
+     {
+      "title": "Mariah The Scientist",
+      "date": "2026-06-05",
+      "venue": "Flushing Meadows Corona Park",
+      "city": "New York",
+      "stage": "GovBallNYC",
+      "start": "16:45",
+      "genre": "contemporary r&b",
+      "family": "R&B",
+      "post": {
+       "url": "https://www.tiktok.com/@bghyped/video/7648119499396222221",
+       "views": "1.2K"
+      },
+      "plays": 10,
+      "clip": "mariah-the-scientist-260605"
+     },
+     {
+      "title": "The Dare",
+      "date": "2026-06-05",
+      "venue": "Flushing Meadows Corona Park",
+      "city": "New York",
+      "stage": "Snapchat",
+      "start": "16:00",
+      "genre": "electroclash",
+      "family": "Electronic",
+      "songs": 13,
+      "opener": "Open Up",
+      "closer": "Girls",
+      "setlist": "https://www.setlist.fm/setlist/the-dare/2026/flushing-meadows-corona-park-queens-ny-334d4cc9.html",
+      "clip": "the-dare-260605"
+     },
+     {
+      "title": "Del Water Gap",
+      "date": "2026-06-05",
+      "venue": "Flushing Meadows Corona Park",
+      "city": "New York",
+      "stage": "GovBallNYC",
+      "start": "15:15",
+      "genre": "pop",
+      "family": "Pop"
+     },
+     {
+      "title": "King Princess",
+      "date": "2026-06-05",
+      "venue": "Flushing Meadows Corona Park",
+      "city": "New York",
+      "stage": "Snapchat",
+      "start": "14:30",
+      "genre": "pop",
+      "family": "Pop",
+      "clip": "king-princess-260605"
+     },
+     {
+      "title": "Confidence Man",
+      "date": "2026-06-05",
+      "venue": "Flushing Meadows Corona Park",
+      "city": "New York",
+      "stage": "The Grove",
+      "start": "14:15",
+      "genre": "alternative dance",
+      "family": "Electronic",
+      "songs": 9,
+      "opener": "Now U Do",
+      "closer": "Holiday",
+      "setlist": "https://www.setlist.fm/setlist/confidence-man/2026/flushing-meadows-corona-park-queens-ny-334d4cbd.html",
+      "clip": "confidence-man-260605"
+     },
+     {
+      "title": "Absolutely",
+      "date": "2026-06-05",
+      "venue": "Flushing Meadows Corona Park",
+      "city": "New York",
+      "stage": "Snapchat",
+      "start": "13:30",
+      "clip": "absolutely-260605"
+     },
+     {
+      "title": "Old Mervs",
+      "date": "2026-06-05",
+      "venue": "Flushing Meadows Corona Park",
+      "city": "New York",
+      "stage": "The Grove",
+      "start": "13:15",
+      "genre": "alternative",
+      "family": "Rock & indie"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "project-glow-2026",
+  "group": "festival",
+  "title": "Project GLOW 2026",
+  "years": "2026",
+  "nights": 2,
+  "pressing": {
+   "kind": "burst",
+   "colors": [
+    "#d9ff4d",
+    "#0fb07a"
+   ],
+   "opacity": 0.84,
+   "name": "Glow-stick burst"
+  },
+  "ink": "#0b6d5a",
+  "paper": "#f1ffb0",
+  "sides": [
+   {
+    "name": "A",
+    "tracks": [
+     {
+      "title": "Excision B2B Sullivan King",
+      "date": "2026-05-31",
+      "venue": "RFK Stadium Grounds",
+      "city": "Washington",
+      "stage": "Eternal",
+      "start": "21:45",
+      "genre": "dubstep",
+      "family": "Electronic",
+      "clip": "excision-b2b-sullivan-king-260531"
+     },
+     {
+      "title": "Porter Robinson",
+      "date": "2026-05-31",
+      "venue": "RFK Stadium Grounds",
+      "city": "Washington",
+      "stage": "Eternal",
+      "start": "20:30",
+      "genre": "electronic",
+      "family": "Electronic",
+      "post": {
+       "url": "https://www.tiktok.com/@bghyped/video/7646277044644351262",
+       "views": "19.2K"
+      },
+      "songs": 39,
+      "opener": "My Name Is Skrillex",
+      "closer": "Cheerleader",
+      "setlist": "https://www.setlist.fm/setlist/porter-robinson/2026/rfk-stadium-grounds-washington-dc-7349d6a5.html",
+      "plays": 93,
+      "clip": "porter-robinson-260531"
+     },
+     {
+      "title": "Gryffin",
+      "date": "2026-05-31",
+      "venue": "RFK Stadium Grounds",
+      "city": "Washington",
+      "stage": "Eternal",
+      "start": "19:30",
+      "genre": "electronic",
+      "family": "Electronic",
+      "songs": 2,
+      "opener": "All You Need to Know",
+      "closer": "Tie Me Down",
+      "setlist": "https://www.setlist.fm/setlist/gryffin/2026/rfk-stadium-grounds-washington-dc-7b49d688.html",
+      "plays": 1,
+      "clip": "gryffin-260531"
+     },
+     {
+      "title": "ALLEYCVT",
+      "date": "2026-05-31",
+      "venue": "RFK Stadium Grounds",
+      "city": "Washington",
+      "stage": "Eternal",
+      "start": "18:30",
+      "genre": "electronic",
+      "family": "Electronic",
+      "songs": 1,
+      "opener": "OTHER SIDE",
+      "setlist": "https://www.setlist.fm/setlist/alleycvt/2026/rfk-stadium-grounds-washington-dc-7b49d680.html",
+      "plays": 7,
+      "clip": "alleycvt-260531",
+      "wide": true
+     },
+     {
+      "title": "Ninajirachi",
+      "date": "2026-05-31",
+      "venue": "RFK Stadium Grounds",
+      "city": "Washington",
+      "stage": "Eternal",
+      "start": "17:30",
+      "genre": "edm",
+      "family": "Electronic",
+      "post": {
+       "url": "https://www.tiktok.com/@bghyped/video/7646294730975857950",
+       "views": "649"
+      },
+      "songs": 22,
+      "opener": "London Song",
+      "closer": "iPod Touch",
+      "setlist": "https://www.setlist.fm/setlist/ninajirachi/2026/rfk-stadium-grounds-washington-dc-6b49d69e.html",
+      "plays": 643,
+      "clip": "ninajirachi-260531"
+     },
+     {
+      "title": "YDG",
+      "date": "2026-05-31",
+      "venue": "RFK Stadium Grounds",
+      "city": "Washington",
+      "stage": "Eternal",
+      "start": "16:30",
+      "genre": "riddim dubstep",
+      "family": "Electronic",
+      "songs": 6,
+      "opener": "Grove St. Party",
+      "closer": "Diamond",
+      "setlist": "https://www.setlist.fm/setlist/ydg/2026/rfk-stadium-grounds-washington-dc-3b491050.html",
+      "clip": "ydg-260531"
+     },
+     {
+      "title": "Avello",
+      "date": "2026-05-31",
+      "venue": "RFK Stadium Grounds",
+      "city": "Washington",
+      "stage": "Eternal",
+      "start": "15:30",
+      "genre": "electronic",
+      "family": "Electronic",
+      "clip": "avello-260531"
+     }
+    ]
+   },
+   {
+    "name": "B",
+    "tracks": [
+     {
+      "title": "Zeds Dead",
+      "date": "2026-05-30",
+      "venue": "RFK Stadium Grounds",
+      "city": "Washington",
+      "stage": "Pulse",
+      "start": "21:45",
+      "genre": "dubstep",
+      "family": "Electronic",
+      "songs": 1,
+      "opener": "Word Scramble",
+      "setlist": "https://www.setlist.fm/setlist/zeds-dead/2026/rfk-stadium-grounds-washington-dc-1349d17d.html",
+      "clip": "zeds-dead-260530"
+     },
+     {
+      "title": "Eric Prydz",
+      "date": "2026-05-30",
+      "venue": "RFK Stadium Grounds",
+      "city": "Washington",
+      "stage": "Eternal",
+      "start": "21:45",
+      "genre": "house",
+      "family": "Electronic",
+      "songs": 13,
+      "opener": "Tether",
+      "closer": "Midnight City / Sweet Disposition",
+      "setlist": "https://www.setlist.fm/setlist/eric-prydz/2026/rfk-stadium-grounds-washington-dc-b49d17a.html"
+     },
+     {
+      "title": "Sara Landry",
+      "date": "2026-05-30",
+      "venue": "RFK Stadium Grounds",
+      "city": "Washington",
+      "stage": "Eternal",
+      "start": "20:30",
+      "genre": "techno",
+      "family": "Electronic",
+      "post": {
+       "url": "https://www.tiktok.com/@bghyped/video/7645914577854663966",
+       "views": "10.8K"
+      },
+      "clip": "sara-landry-260530"
+     },
+     {
+      "title": "Disco Lines",
+      "date": "2026-05-30",
+      "venue": "RFK Stadium Grounds",
+      "city": "Washington",
+      "stage": "Eternal",
+      "start": "19:30",
+      "genre": "tech house",
+      "family": "Electronic",
+      "songs": 2,
+      "opener": "Appetite",
+      "closer": "DON'T KILL THE PARTY",
+      "setlist": "https://www.setlist.fm/setlist/disco-lines/2026/rfk-stadium-grounds-washington-dc-7349d685.html",
+      "times": 2,
+      "clip": "disco-lines-260530"
+     },
+     {
+      "title": "Dimension",
+      "date": "2026-05-30",
+      "venue": "RFK Stadium Grounds",
+      "city": "Washington",
+      "stage": "Pulse",
+      "start": "18:35",
+      "genre": "drum and bass",
+      "family": "Electronic",
+      "songs": 16,
+      "opener": "It's That Time",
+      "closer": "Ready To Fly",
+      "setlist": "https://www.setlist.fm/setlist/dimension/2026/rfk-stadium-grounds-washington-dc-437477e7.html"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "breakaway-2025",
+  "group": "festival",
+  "title": "Breakaway 2025",
+  "years": "2025",
+  "nights": 2,
+  "pressing": {
+   "kind": "splatter",
+   "colors": [
+    "#b7f03a",
+    "#6a2ad0",
+    "#18112e"
+   ],
+   "opacity": 0.88,
+   "name": "Neon with violet splatter"
+  },
+  "ink": "#47209c",
+  "paper": "#d8ff7a",
+  "sides": [
+   {
+    "name": "A",
+    "tracks": [
+     {
+      "title": "Excision",
+      "date": "2025-09-13",
+      "venue": "Subaru Park",
+      "city": "Chester",
+      "genre": "dubstep",
+      "family": "Electronic",
+      "plays": 1,
+      "clip": "excision-250913"
+     },
+     {
+      "title": "Two Friends",
+      "date": "2025-09-13",
+      "venue": "Subaru Park",
+      "city": "Chester",
+      "clip": "two-friends-250913"
+     },
+     {
+      "title": "Of The Trees",
+      "date": "2025-09-13",
+      "venue": "Subaru Park",
+      "city": "Chester",
+      "genre": "electronic",
+      "family": "Electronic"
+     },
+     {
+      "title": "Trivecta",
+      "date": "2025-09-13",
+      "venue": "Subaru Park",
+      "city": "Chester",
+      "genre": "dance",
+      "family": "Electronic"
+     },
+     {
+      "title": "Mojave Grey",
+      "date": "2025-09-13",
+      "venue": "Subaru Park",
+      "city": "Chester",
+      "genre": "electronic",
+      "family": "Electronic"
+     }
+    ]
+   },
+   {
+    "name": "B",
+    "tracks": [
+     {
+      "title": "Zedd",
+      "date": "2025-09-12",
+      "venue": "Subaru Park",
+      "city": "Chester",
+      "genre": "edm",
+      "family": "Electronic",
+      "plays": 81,
+      "clip": "zedd-250912"
+     },
+     {
+      "title": "Cloonee",
+      "date": "2025-09-12",
+      "venue": "Subaru Park",
+      "city": "Chester",
+      "genre": "tech house",
+      "family": "Electronic",
+      "clip": "cloonee-250912"
+     },
+     {
+      "title": "Bunt",
+      "date": "2025-09-12",
+      "venue": "Subaru Park",
+      "city": "Chester",
+      "clip": "bunt-250912"
+     },
+     {
+      "title": "Disco Lines",
+      "date": "2025-09-12",
+      "venue": "Subaru Park",
+      "city": "Chester",
+      "genre": "tech house",
+      "family": "Electronic",
+      "times": 2
+     },
+     {
+      "title": "Evan Giia",
+      "date": "2025-09-12",
+      "venue": "Subaru Park",
+      "city": "Chester",
+      "genre": "electronic",
+      "family": "Electronic",
+      "clip": "evan-giia-250912"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "gov-ball-2024",
+  "group": "festival",
+  "title": "Gov Ball 2024",
+  "years": "2024",
+  "nights": 3,
+  "pressing": {
+   "kind": "split",
+   "colors": [
+    "#ff86b0",
+    "#54b4e0"
+   ],
+   "opacity": 1,
+   "name": "Pink and sky split"
+  },
+  "ink": "#c72d6b",
+  "paper": "#bfe2ef",
+  "sides": [
+   {
+    "name": "A",
+    "tracks": [
+     {
+      "title": "SZA",
+      "date": "2024-06-09",
+      "venue": "Flushing Meadows Corona Park",
+      "city": "New York",
+      "tour": "SOS",
+      "stage": "GovBallNYC",
+      "start": "20:30",
+      "genre": "contemporary r&b",
+      "family": "R&B",
+      "post": {
+       "url": "https://www.tiktok.com/@bghyped/video/7654975427118681374",
+       "views": "1.3K"
+      },
+      "songs": 25,
+      "opener": "Seek & Destroy",
+      "closer": "20 Something",
+      "setlist": "https://www.setlist.fm/setlist/sza/2024/flushing-meadows-corona-park-queens-ny-5babef94.html",
+      "plays": 207,
+      "times": 2,
+      "clip": "sza-240609"
+     },
+     {
+      "title": "Faye Webster",
+      "date": "2024-06-09",
+      "venue": "Flushing Meadows Corona Park",
+      "city": "New York",
+      "tour": "Underdressed at the Symphony",
+      "stage": "IHG Hotels & Resorts",
+      "start": "19:30",
+      "genre": "indie folk",
+      "family": "Rock & indie",
+      "songs": 15,
+      "opener": "But Not Kiss",
+      "closer": "Kingston",
+      "setlist": "https://www.setlist.fm/setlist/faye-webster/2024/flushing-meadows-corona-park-queens-ny-ba8f576.html",
+      "plays": 5,
+      "clip": "faye-webster-240609"
+     },
+     {
+      "title": "Peso Pluma",
+      "date": "2024-06-09",
+      "venue": "Flushing Meadows Corona Park",
+      "city": "New York",
+      "stage": "GoPuff",
+      "start": "19:30",
+      "genre": "música mexicana",
+      "family": "Latin",
+      "clip": "peso-pluma-240609"
+     },
+     {
+      "title": "Reneé Rapp",
+      "date": "2024-06-09",
+      "venue": "Flushing Meadows Corona Park",
+      "city": "New York",
+      "stage": "GovBallNYC",
+      "start": "18:30",
+      "genre": "pop",
+      "family": "Pop",
+      "songs": 13,
+      "opener": "Talk Too Much",
+      "closer": "Snow Angel",
+      "setlist": "https://www.setlist.fm/setlist/renee-rapp/2024/flushing-meadows-corona-park-queens-ny-6356a2d3.html",
+      "plays": 1,
+      "clip": "renee-rapp-240609"
+     },
+     {
+      "title": "Don Toliver",
+      "date": "2024-06-09",
+      "venue": "Flushing Meadows Corona Park",
+      "city": "New York",
+      "stage": "GoPuff",
+      "start": "17:30",
+      "genre": "trap",
+      "family": "Hip hop",
+      "songs": 21,
+      "opener": "Private Landing",
+      "closer": "TORE UP",
+      "setlist": "https://www.setlist.fm/setlist/don-toliver/2024/flushing-meadows-corona-park-queens-ny-ba9211e.html",
+      "plays": 2011,
+      "times": 2,
+      "clip": "don-toliver-240609"
+     },
+     {
+      "title": "Chappell Roan",
+      "date": "2024-06-09",
+      "venue": "Flushing Meadows Corona Park",
+      "city": "New York",
+      "tour": "The Midwest Princess Tour",
+      "stage": "GovBallNYC",
+      "start": "16:45",
+      "genre": "pop",
+      "family": "Pop",
+      "songs": 10,
+      "opener": "Femininomenon",
+      "closer": "Pink Pony Club",
+      "setlist": "https://www.setlist.fm/setlist/chappell-roan/2024/flushing-meadows-corona-park-queens-ny-6b56a2da.html",
+      "clip": "chappell-roan-240609"
+     },
+     {
+      "title": "Kevin Abstract",
+      "date": "2024-06-09",
+      "venue": "Flushing Meadows Corona Park",
+      "city": "New York",
+      "stage": "GoPuff",
+      "start": "16:00",
+      "genre": "hip hop",
+      "family": "Hip hop",
+      "songs": 11,
+      "opener": "Need You Now",
+      "closer": "Voyager",
+      "setlist": "https://www.setlist.fm/setlist/kevin-abstract/2024/flushing-meadows-corona-park-queens-ny-7356a2e1.html",
+      "plays": 16,
+      "clip": "kevin-abstract-240609"
+     }
+    ]
+   },
+   {
+    "name": "B",
+    "tracks": [
+     {
+      "title": "The Killers",
+      "date": "2024-06-08",
+      "venue": "Flushing Meadows Corona Park",
+      "city": "New York",
+      "stage": "GovBallNYC",
+      "start": "20:30",
+      "clip": "the-killers-240608"
+     },
+     {
+      "title": "21 Savage",
+      "date": "2024-06-08",
+      "venue": "Flushing Meadows Corona Park",
+      "city": "New York",
+      "tour": "The American Dream",
+      "stage": "GoPuff",
+      "start": "19:30",
+      "genre": "trap",
+      "family": "Hip hop",
+      "songs": 22,
+      "opener": "No Heart",
+      "closer": "redrum",
+      "setlist": "https://www.setlist.fm/setlist/21-savage/2024/flushing-meadows-corona-park-queens-ny-5babef88.html",
+      "plays": 1381,
+      "clip": "21-savage-240608"
+     },
+     {
+      "title": "Sexxy Redd",
+      "date": "2024-06-08",
+      "venue": "Flushing Meadows Corona Park",
+      "city": "New York",
+      "stage": "GoPuff",
+      "start": "17:45",
+      "genre": "hip hop",
+      "family": "Hip hop",
+      "times": 2,
+      "clip": "sexxy-redd-240608"
+     },
+     {
+      "title": "Sabrina Carpenter",
+      "date": "2024-06-08",
+      "venue": "Flushing Meadows Corona Park",
+      "city": "New York",
+      "stage": "GovBallNYC",
+      "start": "16:50",
+      "genre": "pop",
+      "family": "Pop",
+      "post": {
+       "url": "https://www.tiktok.com/@bghyped/video/7650489448240598303",
+       "views": "5.8K"
+      },
+      "songs": 11,
+      "opener": "Read your Mind",
+      "closer": "Nonsense",
+      "setlist": "https://www.setlist.fm/setlist/sabrina-carpenter/2024/flushing-meadows-corona-park-queens-ny-53a8d3ed.html",
+      "plays": 80,
+      "clip": "sabrina-carpenter-240608"
+     },
+     {
+      "title": "Jessie Murph",
+      "date": "2024-06-08",
+      "venue": "Flushing Meadows Corona Park",
+      "city": "New York",
+      "stage": "GovBallNYC",
+      "start": "15:15",
+      "genre": "hip hop",
+      "family": "Hip hop",
+      "clip": "jessie-murph-240608"
+     },
+     {
+      "title": "Claire Rosinkranz",
+      "date": "2024-06-08",
+      "venue": "Flushing Meadows Corona Park",
+      "city": "New York",
+      "stage": "IHG Hotels & Resorts",
+      "start": "14:40",
+      "genre": "pop",
+      "family": "Pop",
+      "songs": 12,
+      "opener": "banksy",
+      "closer": "Backyard Boy",
+      "setlist": "https://www.setlist.fm/setlist/claire-rosinkranz/2024/flushing-meadows-corona-park-queens-ny-b56e91e.html",
+      "plays": 1,
+      "clip": "claire-rosinkranz-240608"
+     },
+     {
+      "title": "Quarters of Change",
+      "date": "2024-06-08",
+      "venue": "Flushing Meadows Corona Park",
+      "city": "New York",
+      "stage": "GovBallNYC",
+      "start": "14:00",
+      "genre": "alternative",
+      "family": "Rock & indie",
+      "clip": "quarters-of-change-240608"
+     },
+     {
+      "title": "Riovaz",
+      "date": "2024-06-08",
+      "venue": "Flushing Meadows Corona Park",
+      "city": "New York",
+      "stage": "GoPuff",
+      "start": "13:30",
+      "genre": "dance",
+      "family": "Electronic",
+      "plays": 3,
+      "clip": "riovaz-240608"
+     },
+     {
+      "title": "Telescreens",
+      "date": "2024-06-08",
+      "venue": "Flushing Meadows Corona Park",
+      "city": "New York",
+      "stage": "GovBallNYC",
+      "start": "13:00",
+      "clip": "telescreens-240608"
+     },
+     {
+      "title": "Post Malone",
+      "date": "2024-06-07",
+      "venue": "Flushing Meadows Corona Park",
+      "city": "New York",
+      "stage": "GovBallNYC",
+      "start": "20:30",
+      "genre": "hip hop",
+      "family": "Hip hop",
+      "songs": 21,
+      "opener": "Better Now",
+      "closer": "Chemical",
+      "setlist": "https://www.setlist.fm/setlist/post-malone/2024/flushing-meadows-corona-park-queens-ny-4babef96.html",
+      "plays": 143,
+      "clip": "post-malone-240607"
+     },
+     {
+      "title": "Rauw Alejandro",
+      "date": "2024-06-07",
+      "venue": "Flushing Meadows Corona Park",
+      "city": "New York",
+      "stage": "GoPuff",
+      "start": "19:30",
+      "genre": "latin",
+      "family": "Latin",
+      "songs": 19,
+      "opener": "Espectacular",
+      "closer": "PUNTO 40",
+      "setlist": "https://www.setlist.fm/setlist/rauw-alejandro/2024/flushing-meadows-corona-park-queens-ny-53abef89.html",
+      "plays": 12,
+      "clip": "rauw-alejandro-240607"
+     },
+     {
+      "title": "Dominic Fike",
+      "date": "2024-06-07",
+      "venue": "Flushing Meadows Corona Park",
+      "city": "New York",
+      "stage": "GovBallNYC",
+      "start": "18:30",
+      "genre": "alternative pop",
+      "family": "Pop",
+      "songs": 18,
+      "opener": "How Much Is Weed?",
+      "closer": "Why",
+      "setlist": "https://www.setlist.fm/setlist/dominic-fike/2024/flushing-meadows-corona-park-queens-ny-2bab5406.html",
+      "plays": 15,
+      "times": 2,
+      "clip": "dominic-fike-240607"
+     },
+     {
+      "title": "Goth Babe",
+      "date": "2024-06-07",
+      "venue": "Flushing Meadows Corona Park",
+      "city": "New York",
+      "stage": "GovBallNYC",
+      "start": "16:45",
+      "genre": "indie pop",
+      "family": "Pop",
+      "plays": 5,
+      "clip": "goth-babe-240607"
+     },
+     {
+      "title": "Yung Gravy",
+      "date": "2024-06-07",
+      "venue": "Flushing Meadows Corona Park",
+      "city": "New York",
+      "stage": "GoPuff",
+      "start": "16:00",
+      "genre": "hip hop",
+      "family": "Hip hop",
+      "plays": 48,
+      "clip": "yung-gravy-240607"
+     },
+     {
+      "title": "Ryan Beatty",
+      "date": "2024-06-07",
+      "venue": "Flushing Meadows Corona Park",
+      "city": "New York",
+      "stage": "GovBallNYC",
+      "start": "15:15",
+      "genre": "r&b",
+      "family": "R&B",
+      "songs": 6,
+      "opener": "Do I Ever Cross Your Mind",
+      "closer": "Little Faith",
+      "setlist": "https://www.setlist.fm/setlist/ryan-beatty/2024/flushing-meadows-corona-park-queens-ny-73a82e29.html",
+      "clip": "ryan-beatty-240607"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "gov-ball-2023",
+  "group": "festival",
+  "title": "Gov Ball 2023",
+  "years": "2023",
+  "nights": 3,
+  "pressing": {
+   "kind": "splatter",
+   "colors": [
+    "#ff6a2b",
+    "#1c3fae",
+    "#fff0cf"
+   ],
+   "opacity": 0.9,
+   "name": "Sunset with cobalt and cream splatter"
+  },
+  "ink": "#c8341a",
+  "paper": "#ffd9a0",
+  "sides": [
+   {
+    "name": "A",
+    "tracks": [
+     {
+      "title": "Kendrick Lamar",
+      "date": "2023-06-11",
+      "venue": "Flushing Meadows Corona Park",
+      "city": "New York",
+      "tour": "The Big Steppers",
+      "stage": "GovBallNYC",
+      "start": "20:30",
+      "genre": "hip hop",
+      "family": "Hip hop",
+      "songs": 23,
+      "opener": "N95",
+      "closer": "Savior",
+      "setlist": "https://www.setlist.fm/setlist/kendrick-lamar/2023/flushing-meadows-corona-park-queens-ny-1ba6e584.html",
+      "plays": 871,
+      "times": 2,
+      "clip": "kendrick-lamar-230611"
+     },
+     {
+      "title": "Lil Nas X",
+      "date": "2023-06-11",
+      "venue": "Flushing Meadows Corona Park",
+      "city": "New York",
+      "stage": "GoPuff",
+      "start": "19:20",
+      "genre": "pop rap",
+      "family": "Hip hop",
+      "songs": 10,
+      "opener": "MONTERO (Call Me by Your Name)",
+      "closer": "INDUSTRY BABY",
+      "setlist": "https://www.setlist.fm/setlist/lil-nas-x/2023/flushing-meadows-corona-park-queens-ny-23a6e44b.html",
+      "plays": 29,
+      "clip": "lil-nas-x-230611"
+     },
+     {
+      "title": "Giveon",
+      "date": "2023-06-11",
+      "venue": "Flushing Meadows Corona Park",
+      "city": "New York",
+      "stage": "GovBallNYC",
+      "start": "18:30",
+      "plays": 18,
+      "clip": "giveon-230611",
+      "wide": true
+     },
+     {
+      "title": "Pusha T",
+      "date": "2023-06-11",
+      "venue": "Flushing Meadows Corona Park",
+      "city": "New York",
+      "stage": "Bacardi",
+      "start": "17:30",
+      "genre": "hip hop",
+      "family": "Hip hop",
+      "songs": 21,
+      "opener": "Let the Smokers Shine the Coupes",
+      "closer": "Scrape It Off",
+      "setlist": "https://www.setlist.fm/setlist/pusha-t/2023/flushing-meadows-corona-park-queens-ny-13a6e585.html",
+      "plays": 294,
+      "clip": "pusha-t-230611"
+     },
+     {
+      "title": "Central Cee",
+      "date": "2023-06-11",
+      "venue": "Flushing Meadows Corona Park",
+      "city": "New York",
+      "stage": "GoPuff",
+      "start": "16:15",
+      "genre": "hip hop",
+      "family": "Hip hop",
+      "songs": 3,
+      "opener": "Loading",
+      "closer": "Doja",
+      "setlist": "https://www.setlist.fm/setlist/central-cee/2023/flushing-meadows-corona-park-queens-ny-2ba6e47e.html",
+      "plays": 19,
+      "clip": "central-cee-230611"
+     },
+     {
+      "title": "PinkPantheress",
+      "date": "2023-06-11",
+      "venue": "Flushing Meadows Corona Park",
+      "city": "New York",
+      "stage": "GovBallNYC",
+      "start": "15:15",
+      "genre": "uk garage",
+      "family": "Electronic",
+      "post": {
+       "url": "https://www.tiktok.com/@bghyped/video/7649735166486695198",
+       "views": "9.7K"
+      },
+      "songs": 12,
+      "opener": "Break it off",
+      "closer": "Boy's a liar Pt. 2",
+      "setlist": "https://www.setlist.fm/setlist/pinkpantheress/2023/flushing-meadows-corona-park-queens-ny-33a6e47d.html",
+      "plays": 272,
+      "clip": "pinkpantheress-230611"
+     },
+     {
+      "title": "Phony Ppl",
+      "date": "2023-06-11",
+      "venue": "Flushing Meadows Corona Park",
+      "city": "New York",
+      "stage": "GovBallNYC",
+      "start": "14:00",
+      "genre": "hip hop",
+      "family": "Hip hop",
+      "plays": 3,
+      "clip": "phony-ppl-230611"
+     },
+     {
+      "title": "Odesza",
+      "date": "2023-06-10",
+      "venue": "Flushing Meadows Corona Park",
+      "city": "New York",
+      "stage": "GovBallNYC",
+      "start": "20:30",
+      "genre": "electronic",
+      "family": "Electronic",
+      "songs": 24,
+      "opener": "This Version of You",
+      "closer": "The Last Goodbye",
+      "setlist": "https://www.setlist.fm/setlist/odesza/2023/flushing-meadows-corona-park-queens-ny-13a6f585.html",
+      "clip": "odesza-230610",
+      "wide": true
+     },
+     {
+      "title": "Lil Baby",
+      "date": "2023-06-10",
+      "venue": "Flushing Meadows Corona Park",
+      "city": "New York",
+      "stage": "GoPuff",
+      "start": "20:30",
+      "genre": "hip hop",
+      "family": "Hip hop",
+      "plays": 1161,
+      "clip": "lil-baby-230610"
+     },
+     {
+      "title": "Oliver Tree",
+      "date": "2023-06-10",
+      "venue": "Flushing Meadows Corona Park",
+      "city": "New York",
+      "stage": "GoPuff",
+      "start": "19:00",
+      "genre": "alternative rock",
+      "family": "Rock & indie",
+      "songs": 14,
+      "opener": "Miss You",
+      "closer": "Let Me Down",
+      "setlist": "https://www.setlist.fm/setlist/oliver-tree/2023/flushing-meadows-corona-park-queens-ny-23a6e46b.html",
+      "plays": 5,
+      "clip": "oliver-tree-230610"
+     },
+     {
+      "title": "Aespa",
+      "date": "2023-06-10",
+      "venue": "Flushing Meadows Corona Park",
+      "city": "New York",
+      "stage": "GovBallNYC",
+      "start": "18:30",
+      "genre": "k-pop",
+      "family": "K-pop",
+      "songs": 9,
+      "opener": "Girls",
+      "closer": "Spicy",
+      "setlist": "https://www.setlist.fm/setlist/aespa/2023/flushing-meadows-corona-park-queens-ny-33a6ec05.html",
+      "plays": 5,
+      "clip": "aespa-230610"
+     },
+     {
+      "title": "Kenny Beats",
+      "date": "2023-06-10",
+      "venue": "Flushing Meadows Corona Park",
+      "city": "New York",
+      "stage": "Bacardi",
+      "start": "17:45",
+      "genre": "hip hop",
+      "family": "Hip hop",
+      "plays": 81,
+      "times": 2,
+      "clip": "kenny-beats-230610"
+     }
+    ]
+   },
+   {
+    "name": "B",
+    "tracks": [
+     {
+      "title": "Lil Uzi Vert",
+      "date": "2023-06-09",
+      "venue": "Flushing Meadows Corona Park",
+      "city": "New York",
+      "stage": "GoPuff",
+      "start": "20:45",
+      "genre": "hip hop",
+      "family": "Hip hop",
+      "songs": 25,
+      "opener": "x2",
+      "closer": "Just Wanna Rock",
+      "setlist": "https://www.setlist.fm/setlist/lil-uzi-vert/2023/flushing-meadows-corona-park-queens-ny-33a6fce1.html",
+      "plays": 2216,
+      "times": 2,
+      "clip": "lil-uzi-vert-230609"
+     },
+     {
+      "title": "Metro Boomin",
+      "date": "2023-06-09",
+      "venue": "Flushing Meadows Corona Park",
+      "city": "New York",
+      "stage": "GoPuff",
+      "start": "19:30",
+      "genre": "hip hop",
+      "family": "Hip hop",
+      "plays": 1340,
+      "clip": "metro-boomin-230609"
+     },
+     {
+      "title": "Ice Spice",
+      "date": "2023-06-09",
+      "venue": "Flushing Meadows Corona Park",
+      "city": "New York",
+      "stage": "GoPuff",
+      "start": "18:45",
+      "genre": "drill",
+      "family": "Hip hop",
+      "songs": 8,
+      "opener": "Princess Diana",
+      "closer": "In Ha Mood",
+      "setlist": "https://www.setlist.fm/setlist/ice-spice/2023/flushing-meadows-corona-park-queens-ny-23a6fce7.html",
+      "plays": 102,
+      "clip": "ice-spice-230609"
+     },
+     {
+      "title": "Sexxy Redd",
+      "date": "2023-06-09",
+      "venue": "Flushing Meadows Corona Park",
+      "city": "New York",
+      "genre": "hip hop",
+      "family": "Hip hop",
+      "times": 2
+     },
+     {
+      "title": "Joey Bada$$",
+      "date": "2023-06-09",
+      "venue": "Flushing Meadows Corona Park",
+      "city": "New York",
+      "stage": "GoPuff",
+      "start": "17:30",
+      "genre": "hip hop",
+      "family": "Hip hop",
+      "songs": 15,
+      "opener": "Paper Trail$",
+      "closer": "Devastated",
+      "setlist": "https://www.setlist.fm/setlist/joey-bada/2023/flushing-meadows-corona-park-queens-ny-3ba6fce4.html",
+      "plays": 643,
+      "clip": "joey-badass-230609"
+     },
+     {
+      "title": "Tai Verdes",
+      "date": "2023-06-09",
+      "venue": "Flushing Meadows Corona Park",
+      "city": "New York",
+      "stage": "GoPuff",
+      "start": "16:15",
+      "genre": "pop",
+      "family": "Pop",
+      "clip": "tai-verdes-230609"
+     },
+     {
+      "title": "Michelle",
+      "date": "2023-06-09",
+      "venue": "Flushing Meadows Corona Park",
+      "city": "New York",
+      "stage": "GoPuff",
+      "start": "15:00",
+      "genre": "r&b",
+      "family": "R&B",
+      "songs": 14,
+      "opener": "SYNCOPATE",
+      "closer": "MESS U MADE",
+      "setlist": "https://www.setlist.fm/setlist/michelle/2023/flushing-meadows-corona-park-queens-ny-2ba6c852.html",
+      "clip": "michelle-230609"
+     },
+     {
+      "title": "Saba",
+      "date": "2023-06-09",
+      "venue": "Flushing Meadows Corona Park",
+      "city": "New York",
+      "stage": "GovBallNYC",
+      "start": "13:45",
+      "genre": "hip hop",
+      "family": "Hip hop",
+      "songs": 13,
+      "opener": "hue_man nature",
+      "closer": "HEAVEN ALL AROUND ME / LIFE",
+      "setlist": "https://www.setlist.fm/setlist/saba/2023/flushing-meadows-corona-park-queens-ny-2ba6fcde.html",
+      "plays": 311,
+      "times": 2,
+      "clip": "saba-230609"
+     },
+     {
+      "title": "Kaycyy",
+      "date": "2023-06-09",
+      "venue": "Flushing Meadows Corona Park",
+      "city": "New York",
+      "stage": "GovBallNYC",
+      "start": "12:45",
+      "genre": "hip hop",
+      "family": "Hip hop",
+      "plays": 29,
+      "clip": "kaycyy-230609"
+     },
+     {
+      "title": "Ken Carson",
+      "date": "2023-06-09",
+      "venue": "Flushing Meadows Corona Park",
+      "city": "New York",
+      "genre": "hip hop",
+      "family": "Hip hop",
+      "plays": 2166,
+      "times": 3,
+      "clip": "ken-carson-230609"
+     },
+     {
+      "title": "Destroy Lonely",
+      "date": "2023-06-09",
+      "venue": "Flushing Meadows Corona Park",
+      "city": "New York",
+      "genre": "hip hop",
+      "family": "Hip hop",
+      "plays": 1196,
+      "times": 2,
+      "clip": "destroy-lonely-230609"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "franklin",
+  "group": "venue",
+  "title": "Franklin Music Hall",
+  "years": "2023–25",
+  "nights": 8,
+  "pressing": {
+   "kind": "picture",
+   "colors": [
+    "#17186b"
+   ],
+   "opacity": 1,
+   "name": "Picture disc",
+   "image": "/vinyl/live/franklin-disc.webp"
+  },
+  "ink": "#17186b",
+  "paper": "#a9b8ff",
+  "sides": [
+   {
+    "name": "A",
+    "tracks": [
+     {
+      "title": "2hollis",
+      "date": "2025-10-11",
+      "venue": "Franklin Music Hall",
+      "city": "Philadelphia",
+      "tour": "The Star Tour",
+      "genre": "cloud rap",
+      "family": "Hip hop",
+      "songs": 22,
+      "opener": "flash",
+      "closer": "jeans",
+      "setlist": "https://www.setlist.fm/setlist/2hollis/2025/franklin-music-hall-philadelphia-pa-3596d77.html",
+      "plays": 541,
+      "times": 2,
+      "clip": "2hollis-251011"
+     },
+     {
+      "title": "The Hellp",
+      "date": "2025-10-11",
+      "venue": "Franklin Music Hall",
+      "city": "Philadelphia",
+      "tour": "The Star Tour",
+      "genre": "electronic",
+      "family": "Electronic",
+      "songs": 9,
+      "opener": "Ssx",
+      "closer": "Hot Fun",
+      "setlist": "https://www.setlist.fm/setlist/the-hellp/2025/franklin-music-hall-philadelphia-pa-6341c693.html",
+      "plays": 2
+     },
+     {
+      "title": "rommulas",
+      "date": "2025-10-11",
+      "venue": "Franklin Music Hall",
+      "city": "Philadelphia",
+      "tour": "The Star Tour",
+      "plays": 109,
+      "clip": "rommulas-251011"
+     },
+     {
+      "title": "Lil Tecca",
+      "date": "2025-09-26",
+      "venue": "Franklin Music Hall",
+      "city": "Philadelphia",
+      "tour": "The Dopamine Experience",
+      "genre": "hip hop",
+      "family": "Hip hop",
+      "post": {
+       "url": "https://www.tiktok.com/@bghyped/video/7649809475225931038",
+       "views": "830"
+      },
+      "plays": 1886,
+      "times": 2,
+      "clip": "lil-tecca-250926"
+     },
+     {
+      "title": "Hardrock",
+      "date": "2025-09-26",
+      "venue": "Franklin Music Hall",
+      "city": "Philadelphia",
+      "tour": "The Dopamine Experience",
+      "plays": 24,
+      "clip": "hardrock-250926"
+     },
+     {
+      "title": "Skrilla",
+      "date": "2025-09-26",
+      "venue": "Franklin Music Hall",
+      "city": "Philadelphia",
+      "tour": "The Dopamine Experience",
+      "genre": "hip hop",
+      "family": "Hip hop"
+     },
+     {
+      "title": "Ffawty",
+      "date": "2025-09-26",
+      "venue": "Franklin Music Hall",
+      "city": "Philadelphia",
+      "tour": "The Dopamine Experience",
+      "genre": "hip hop",
+      "family": "Hip hop",
+      "songs": 1,
+      "opener": "Doot Doot (6 7)",
+      "setlist": "https://www.setlist.fm/setlist/ffawty/2025/franklin-music-hall-philadelphia-pa-7341c69d.html",
+      "clip": "ffawty-250926"
+     },
+     {
+      "title": "Men I Trust",
+      "date": "2025-09-06",
+      "venue": "Franklin Music Hall",
+      "city": "Philadelphia",
+      "tour": "Equus Tour 2025",
+      "genre": "indie pop",
+      "family": "Pop",
+      "plays": 17,
+      "clip": "men-i-trust-250906"
+     },
+     {
+      "title": "strongboi",
+      "date": "2025-09-06",
+      "venue": "Franklin Music Hall",
+      "city": "Philadelphia",
+      "tour": "Equus Tour 2025",
+      "genre": "bedroom pop",
+      "family": "Pop",
+      "clip": "strongboi-250906"
+     },
+     {
+      "title": "Denzel Curry",
+      "date": "2025-04-18",
+      "venue": "Franklin Music Hall",
+      "city": "Philadelphia",
+      "tour": "Mischievous South",
+      "genre": "hip hop",
+      "family": "Hip hop",
+      "plays": 472,
+      "clip": "denzel-curry-250418"
+     },
+     {
+      "title": "Kenny Mason",
+      "date": "2025-04-18",
+      "venue": "Franklin Music Hall",
+      "city": "Philadelphia",
+      "tour": "Mischievous South",
+      "genre": "hip hop",
+      "family": "Hip hop",
+      "plays": 18,
+      "clip": "kenny-mason-250418"
+     }
+    ]
+   },
+   {
+    "name": "B",
+    "tracks": [
+     {
+      "title": "Clairo",
+      "date": "2024-11-01",
+      "venue": "Franklin Music Hall",
+      "city": "Philadelphia",
+      "tour": "Charm",
+      "genre": "bedroom pop",
+      "family": "Pop",
+      "post": {
+       "url": "https://www.tiktok.com/@bghyped/video/7654587706877431070",
+       "views": "1.2K"
+      },
+      "songs": 19,
+      "opener": "Nomad",
+      "closer": "Juna",
+      "setlist": "https://www.setlist.fm/setlist/clairo/2024/franklin-music-hall-philadelphia-pa-53543319.html",
+      "plays": 175,
+      "clip": "clairo-241101"
+     },
+     {
+      "title": "Alice Phoebe Lou",
+      "date": "2024-11-01",
+      "venue": "Franklin Music Hall",
+      "city": "Philadelphia",
+      "tour": "Charm",
+      "genre": "singer-songwriter",
+      "family": "Rock & indie",
+      "songs": 11,
+      "opener": "Touch",
+      "closer": "Witches",
+      "setlist": "https://www.setlist.fm/setlist/alice-phoebe-lou/2024/franklin-music-hall-philadelphia-pa-7b5116dc.html",
+      "plays": 1,
+      "clip": "alice-phoebe-lou-241101"
+     },
+     {
+      "title": "Vince Staples",
+      "date": "2024-10-21",
+      "venue": "Franklin Music Hall",
+      "city": "Philadelphia",
+      "tour": "Black In America",
+      "genre": "hip hop",
+      "family": "Hip hop",
+      "songs": 27,
+      "opener": "Black&Blue",
+      "closer": "Freeman",
+      "setlist": "https://www.setlist.fm/setlist/vince-staples/2024/franklin-music-hall-philadelphia-pa-b51b9c6.html",
+      "plays": 287,
+      "clip": "vince-staples-241021"
+     },
+     {
+      "title": "Baby Rose",
+      "date": "2024-10-21",
+      "venue": "Franklin Music Hall",
+      "city": "Philadelphia",
+      "tour": "Black In America",
+      "clip": "baby-rose-241021"
+     },
+     {
+      "title": "Bladee",
+      "date": "2024-10-18",
+      "venue": "Franklin Music Hall",
+      "city": "Philadelphia",
+      "tour": "Cold Visions: Live But At What Cost?",
+      "genre": "cloud rap",
+      "family": "Hip hop",
+      "songs": 25,
+      "opener": "PARANOIA INTRO",
+      "closer": "COLD VISIONS (OUTRO 2)",
+      "setlist": "https://www.setlist.fm/setlist/bladee/2024/franklin-music-hall-philadelphia-pa-6356aa0b.html",
+      "plays": 44,
+      "clip": "bladee-241018"
+     },
+     {
+      "title": "Yung Sherman",
+      "date": "2024-10-18",
+      "venue": "Franklin Music Hall",
+      "city": "Philadelphia",
+      "tour": "Cold Visions: Live But At What Cost?",
+      "genre": "electronic",
+      "family": "Electronic"
+     },
+     {
+      "title": "F1lthy",
+      "date": "2024-10-18",
+      "venue": "Franklin Music Hall",
+      "city": "Philadelphia",
+      "tour": "Cold Visions: Live But At What Cost?",
+      "genre": "hip hop",
+      "family": "Hip hop",
+      "songs": 11,
+      "opener": "Zero Degrees",
+      "closer": "12 Stout Street",
+      "setlist": "https://www.setlist.fm/setlist/f1lthy/2024/franklin-music-hall-philadelphia-pa-5b505f48.html",
+      "clip": "f1lthy-241018"
+     },
+     {
+      "title": "Sampha",
+      "date": "2023-11-13",
+      "venue": "Franklin Music Hall",
+      "city": "Philadelphia",
+      "tour": "Lahai",
+      "genre": "electronic",
+      "family": "Electronic",
+      "songs": 16,
+      "opener": "Plastic 100°C",
+      "closer": "Happens",
+      "setlist": "https://www.setlist.fm/setlist/sampha/2023/franklin-music-hall-philadelphia-pa-23a1343b.html",
+      "plays": 59,
+      "clip": "sampha-231113"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "fillmore",
+  "group": "venue",
+  "title": "The Fillmore",
+  "years": "2023–26",
+  "nights": 10,
+  "pressing": {
+   "kind": "marble",
+   "colors": [
+    "#f6dfe2",
+    "#ee9db1",
+    "#d6637f"
+   ],
+   "opacity": 1,
+   "name": "Strawberry milk marble"
+  },
+  "ink": "#7c2440",
+  "paper": "#f7cfd6",
+  "sides": [
+   {
+    "name": "A",
+    "tracks": [
+     {
+      "title": "DJ Mandy",
+      "date": "2026-10-15",
+      "venue": "The Foundry",
+      "city": "Philadelphia",
+      "clip": "dj-mandy-261015"
+     },
+     {
+      "title": "Chance the Rapper",
+      "date": "2026-08-22",
+      "venue": "The Fillmore Philadelphia",
+      "city": "Philadelphia",
+      "tour": "Coloring Book 10 Year Anniversary",
+      "genre": "hip hop",
+      "family": "Hip hop",
+      "post": {
+       "url": "https://www.tiktok.com/@bghyped/video/7677060619496852767",
+       "views": "147K"
+      },
+      "plays": 211,
+      "times": 2,
+      "clip": "chance-the-rapper-260822"
+     },
+     {
+      "title": "La Reezy",
+      "date": "2026-08-22",
+      "venue": "The Fillmore Philadelphia",
+      "city": "Philadelphia",
+      "tour": "Coloring Book 10 Year Anniversary",
+      "genre": "hip hop",
+      "family": "Hip hop"
+     },
+     {
+      "title": "Isaiah Rashad",
+      "date": "2026-08-20",
+      "venue": "The Fillmore Philadelphia",
+      "city": "Philadelphia",
+      "tour": "Lil Sunny's Awful Road Trip",
+      "genre": "hip hop",
+      "family": "Hip hop",
+      "plays": 575,
+      "clip": "isaiah-rashad-260820"
+     },
+     {
+      "title": "Alemeda",
+      "date": "2026-08-20",
+      "venue": "The Fillmore Philadelphia",
+      "city": "Philadelphia",
+      "tour": "Lil Sunny's Awful Road Trip",
+      "clip": "alemeda-260820"
+     },
+     {
+      "title": "2slimey",
+      "date": "2026-07-18",
+      "venue": "The Foundry",
+      "city": "Philadelphia",
+      "tour": "NO BASS NO FUN",
+      "genre": "hip hop",
+      "family": "Hip hop",
+      "post": {
+       "url": "https://www.tiktok.com/@bghyped/video/7664145833142652190",
+       "views": "951"
+      },
+      "songs": 17,
+      "opener": "Why You Wanna Hate On Meh",
+      "closer": "times changin",
+      "setlist": "https://www.setlist.fm/setlist/2slimey/2026/the-foundry-philadelphia-pa-13772d81.html",
+      "plays": 4,
+      "clip": "2slimey-260718"
+     },
+     {
+      "title": "bixby",
+      "date": "2026-06-27",
+      "venue": "The Foundry",
+      "city": "Philadelphia",
+      "post": {
+       "url": "https://www.tiktok.com/@bghyped/video/7656284666244107550",
+       "views": "5.1K"
+      },
+      "songs": 17,
+      "opener": "A Million Reasons",
+      "closer": "distance",
+      "setlist": "https://www.setlist.fm/setlist/bixby/2026/the-foundry-philadelphia-pa-37aeddf.html",
+      "plays": 53,
+      "clip": "bixby-260627"
+     },
+     {
+      "title": "Bhertuy",
+      "date": "2026-06-27",
+      "venue": "The Foundry",
+      "city": "Philadelphia",
+      "clip": "bhertuy-260627"
+     },
+     {
+      "title": "OsamaSon",
+      "date": "2025-11-09",
+      "venue": "The Fillmore Philadelphia",
+      "city": "Philadelphia",
+      "tour": "Psykotic Tour",
+      "genre": "dark plugg",
+      "family": "Hip hop",
+      "songs": 21,
+      "opener": "Habits",
+      "closer": "troops",
+      "setlist": "https://www.setlist.fm/setlist/osamason/2025/the-fillmore-philadelphia-philadelphia-pa-6b4366fe.html",
+      "plays": 1321,
+      "clip": "osamason-251109"
+     }
+    ]
+   },
+   {
+    "name": "B",
+    "tracks": [
+     {
+      "title": "Chance the Rapper",
+      "date": "2025-10-01",
+      "venue": "The Fillmore Philadelphia",
+      "city": "Philadelphia",
+      "tour": "And We Back Tour 2025",
+      "genre": "hip hop",
+      "family": "Hip hop",
+      "post": {
+       "url": "https://www.tiktok.com/@bghyped/video/7720551563462249742",
+       "views": "936"
+      },
+      "songs": 26,
+      "opener": "Star Side (intro)",
+      "closer": "Speed of Love",
+      "setlist": "https://www.setlist.fm/setlist/chance-the-rapper/2025/the-fillmore-philadelphia-philadelphia-pa-4b43c75e.html",
+      "plays": 211,
+      "times": 2,
+      "clip": "chance-the-rapper-251001"
+     },
+     {
+      "title": "Adamn Killa",
+      "date": "2025-10-01",
+      "venue": "The Fillmore Philadelphia",
+      "city": "Philadelphia",
+      "tour": "And We Back Tour 2025",
+      "genre": "hip hop",
+      "family": "Hip hop",
+      "songs": 13,
+      "opener": "Fall On",
+      "closer": "Fall On",
+      "setlist": "https://www.setlist.fm/setlist/adamn-killa/2025/the-fillmore-philadelphia-philadelphia-pa-6b41060e.html",
+      "plays": 12,
+      "clip": "adamn-killa-251001"
+     },
+     {
+      "title": "Cochise",
+      "date": "2025-09-14",
+      "venue": "The Foundry",
+      "city": "Philadelphia",
+      "tour": "Why Always Me?",
+      "genre": "trap",
+      "family": "Hip hop",
+      "plays": 672,
+      "clip": "cochise-250914"
+     },
+     {
+      "title": "pradabagshawty",
+      "date": "2025-09-14",
+      "venue": "The Foundry",
+      "city": "Philadelphia",
+      "tour": "Why Always Me?",
+      "genre": "hip hop",
+      "family": "Hip hop",
+      "plays": 4
+     },
+     {
+      "title": "Lil Tecca",
+      "date": "2024-02-21",
+      "venue": "The Fillmore Philadelphia",
+      "city": "Philadelphia",
+      "tour": "HVN ON EARTH Tour",
+      "genre": "hip hop",
+      "family": "Hip hop",
+      "post": {
+       "url": "https://www.tiktok.com/@bghyped/video/7664618839421766943",
+       "views": "6.7K"
+      },
+      "songs": 1,
+      "opener": "Yves",
+      "setlist": "https://www.setlist.fm/setlist/lil-tecca/2024/the-fillmore-philadelphia-philadelphia-pa-4baddbca.html",
+      "plays": 1886,
+      "times": 2,
+      "clip": "lil-tecca-240221"
+     },
+     {
+      "title": "BabySantana",
+      "date": "2024-02-21",
+      "venue": "The Fillmore Philadelphia",
+      "city": "Philadelphia",
+      "tour": "HVN ON EARTH Tour",
+      "genre": "hip hop",
+      "family": "Hip hop",
+      "post": {
+       "url": "https://www.tiktok.com/@bghyped/video/7647749191548013855",
+       "views": "2.6K"
+      },
+      "songs": 14,
+      "opener": "Decatur",
+      "closer": "Antisocial",
+      "setlist": "https://www.setlist.fm/setlist/tana/2024/the-fillmore-philadelphia-philadelphia-pa-5baddbd4.html",
+      "plays": 9,
+      "clip": "babysantana-240221"
+     },
+     {
+      "title": "Rich Amiri",
+      "date": "2024-02-21",
+      "venue": "The Fillmore Philadelphia",
+      "city": "Philadelphia",
+      "tour": "HVN ON EARTH Tour",
+      "genre": "hip hop",
+      "family": "Hip hop",
+      "plays": 689,
+      "clip": "rich-amiri-240221"
+     },
+     {
+      "title": "Sofaygo",
+      "date": "2024-02-21",
+      "venue": "The Fillmore Philadelphia",
+      "city": "Philadelphia",
+      "tour": "HVN ON EARTH Tour",
+      "genre": "hip hop",
+      "family": "Hip hop",
+      "plays": 358,
+      "clip": "sofaygo-240221"
+     },
+     {
+      "title": "Chow Lee",
+      "date": "2024-02-21",
+      "venue": "The Fillmore Philadelphia",
+      "city": "Philadelphia",
+      "tour": "HVN ON EARTH Tour",
+      "genre": "hip hop",
+      "family": "Hip hop",
+      "clip": "chow-lee-240221"
+     },
+     {
+      "title": "Lil Yachty",
+      "date": "2023-09-24",
+      "venue": "The Fillmore Philadelphia",
+      "city": "Philadelphia",
+      "tour": "The Field Trip",
+      "genre": "hip hop",
+      "family": "Hip hop",
+      "songs": 27,
+      "opener": "drive ME crazy!",
+      "closer": "the BLACK seminole.",
+      "setlist": "https://www.setlist.fm/setlist/lil-yachty/2023/the-fillmore-philadelphia-philadelphia-pa-33a39c11.html",
+      "plays": 1387,
+      "clip": "lil-yachty-230924"
+     },
+     {
+      "title": "Concrete Boys",
+      "date": "2023-09-24",
+      "venue": "The Fillmore Philadelphia",
+      "city": "Philadelphia",
+      "tour": "The Field Trip",
+      "genre": "hip hop",
+      "family": "Hip hop",
+      "plays": 142,
+      "clip": "concrete-boys-230924"
+     },
+     {
+      "title": "Nick Hakim",
+      "date": "2023-09-24",
+      "venue": "The Fillmore Philadelphia",
+      "city": "Philadelphia",
+      "tour": "The Field Trip",
+      "genre": "alternative",
+      "family": "Rock & indie"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "union-transfer",
+  "group": "venue",
+  "title": "Union Transfer",
+  "years": "2025–26",
+  "nights": 5,
+  "pressing": {
+   "kind": "smash",
+   "colors": [
+    "#d5151f",
+    "#101012"
+   ],
+   "opacity": 1,
+   "name": "Red and black smash"
+  },
+  "ink": "#191919",
+  "paper": "#efe9dc",
+  "sides": [
+   {
+    "name": "A",
+    "tracks": [
+     {
+      "title": "Lucy Bedroque",
+      "date": "2026-12-10",
+      "venue": "Union Transfer",
+      "city": "Philadelphia",
+      "tour": "003 Tour",
+      "genre": "hip hop",
+      "family": "Hip hop",
+      "post": {
+       "url": "https://www.tiktok.com/@bghyped/video/7717908295914294559",
+       "views": "6.2K"
+      },
+      "songs": 25,
+      "opener": "ALL SPEAKERS GO TO HEAVEN",
+      "closer": "Ultraviolet",
+      "setlist": "https://www.setlist.fm/setlist/lucy-bedroque/2026/union-transfer-philadelphia-pa-5371dfa1.html",
+      "plays": 108,
+      "clip": "lucy-bedroque-261210"
+     },
+     {
+      "title": "pinponpanpon",
+      "date": "2026-12-10",
+      "venue": "Union Transfer",
+      "city": "Philadelphia",
+      "tour": "003 Tour",
+      "genre": "j-pop",
+      "family": "Pop",
+      "songs": 7,
+      "opener": "ban (ga)",
+      "closer": "MAIDAY",
+      "setlist": "https://www.setlist.fm/setlist/pinponpanpon/2026/union-transfer-philadelphia-pa-437d275f.html",
+      "plays": 5,
+      "clip": "pinponpanpon-261210"
+     },
+     {
+      "title": "Frost Children",
+      "date": "2026-11-17",
+      "venue": "Union Transfer",
+      "city": "Philadelphia",
+      "genre": "hyperpop",
+      "family": "Electronic",
+      "plays": 322,
+      "clip": "frost-children-261117"
+     },
+     {
+      "title": "Olswel",
+      "date": "2026-11-17",
+      "venue": "Union Transfer",
+      "city": "Philadelphia",
+      "plays": 3
+     },
+     {
+      "title": "Syzy",
+      "date": "2026-11-17",
+      "venue": "Union Transfer",
+      "city": "Philadelphia",
+      "genre": "dubstep",
+      "family": "Electronic",
+      "plays": 31
+     },
+     {
+      "title": "Kuru",
+      "date": "2026-11-17",
+      "venue": "Union Transfer",
+      "city": "Philadelphia",
+      "genre": "digicore",
+      "family": "Electronic",
+      "plays": 139,
+      "clip": "kuru-261117"
+     }
+    ]
+   },
+   {
+    "name": "B",
+    "tracks": [
+     {
+      "title": "Brutalismus 3000",
+      "date": "2026-11-04",
+      "venue": "Union Transfer",
+      "city": "Philadelphia",
+      "genre": "hardcore",
+      "family": "Electronic",
+      "post": {
+       "url": "https://www.tiktok.com/@bghyped/video/7704735977436089630",
+       "views": "33.6K"
+      },
+      "plays": 28,
+      "clip": "brutalismus-3000-261104"
+     },
+     {
+      "title": "Dorian Electra",
+      "date": "2026-11-04",
+      "venue": "Union Transfer",
+      "city": "Philadelphia",
+      "genre": "hyperpop",
+      "family": "Electronic",
+      "plays": 1,
+      "clip": "dorian-electra-261104"
+     },
+     {
+      "title": "Eera",
+      "date": "2026-11-04",
+      "venue": "Union Transfer",
+      "city": "Philadelphia",
+      "clip": "eera-261104"
+     },
+     {
+      "title": "Glaive",
+      "date": "2026-09-29",
+      "venue": "Union Transfer",
+      "city": "Philadelphia",
+      "tour": "God Save The Three",
+      "genre": "pop",
+      "family": "Pop",
+      "songs": 24,
+      "opener": "Spinning Around",
+      "closer": "The Band",
+      "setlist": "https://www.setlist.fm/setlist/glaive/2026/union-transfer-philadelphia-pa-2374c437.html",
+      "plays": 219,
+      "clip": "glaive-260929"
+     },
+     {
+      "title": "Tiffany Day",
+      "date": "2026-09-29",
+      "venue": "Union Transfer",
+      "city": "Philadelphia",
+      "tour": "HALO",
+      "genre": "pop",
+      "family": "Pop",
+      "songs": 10,
+      "opener": "START OVER",
+      "closer": "DOIT4ME",
+      "setlist": "https://www.setlist.fm/setlist/tiffany-day/2026/union-transfer-philadelphia-pa-6b74c6ca.html",
+      "plays": 403,
+      "clip": "tiffany-day-260929"
+     },
+     {
+      "title": "Saba",
+      "date": "2025-06-14",
+      "venue": "Union Transfer",
+      "city": "Philadelphia",
+      "genre": "hip hop",
+      "family": "Hip hop",
+      "songs": 18,
+      "opener": "Every Painting Has a Price",
+      "closer": "Westside Bound Pt. 4",
+      "setlist": "https://www.setlist.fm/setlist/saba/2025/union-transfer-philadelphia-pa-3b424064.html",
+      "plays": 311,
+      "times": 2,
+      "clip": "saba-250614"
+     },
+     {
+      "title": "Ovrkast",
+      "date": "2025-06-14",
+      "venue": "Union Transfer",
+      "city": "Philadelphia",
+      "genre": "hip hop",
+      "family": "Hip hop",
+      "plays": 2,
+      "clip": "ovrkast-250614"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "tla",
+  "group": "venue",
+  "title": "Theatre of Living Arts",
+  "years": "2024–26",
+  "nights": 7,
+  "pressing": {
+   "kind": "smoke",
+   "colors": [
+    "#1f7a52",
+    "#06170f",
+    "#7fd0a0"
+   ],
+   "opacity": 0.84,
+   "name": "Bottle green smoke"
+  },
+  "ink": "#143d2c",
+  "paper": "#cfe8d2",
+  "sides": [
+   {
+    "name": "A",
+    "tracks": [
+     {
+      "title": "Nate Sib",
+      "date": "2026-09-16",
+      "venue": "Theatre of Living Arts",
+      "city": "Philadelphia",
+      "tour": "reborn tour",
+      "post": {
+       "url": "https://www.tiktok.com/@bghyped/video/7686318459495484702",
+       "views": "2K"
+      },
+      "plays": 149,
+      "clip": "nate-sib-260916"
+     },
+     {
+      "title": "Honest",
+      "date": "2026-04-17",
+      "venue": "Theatre of Living Arts",
+      "city": "Philadelphia",
+      "tour": "IT'S US - VOL. 2 TOUR",
+      "plays": 5,
+      "clip": "honest-260417"
+     },
+     {
+      "title": "Dc2Trill",
+      "date": "2026-04-17",
+      "venue": "Theatre of Living Arts",
+      "city": "Philadelphia",
+      "tour": "IT'S US - VOL. 2 TOUR"
+     },
+     {
+      "title": "Draft Day",
+      "date": "2026-04-17",
+      "venue": "Theatre of Living Arts",
+      "city": "Philadelphia",
+      "tour": "IT'S US - VOL. 2 TOUR",
+      "genre": "hip hop",
+      "family": "Hip hop",
+      "plays": 23,
+      "clip": "draft-day-260417"
+     },
+     {
+      "title": "Camo!",
+      "date": "2026-04-17",
+      "venue": "Theatre of Living Arts",
+      "city": "Philadelphia",
+      "tour": "IT'S US - VOL. 2 TOUR",
+      "clip": "camo-260417"
+     },
+     {
+      "title": "Rio Amor",
+      "date": "2026-04-17",
+      "venue": "Theatre of Living Arts",
+      "city": "Philadelphia",
+      "tour": "IT'S US - VOL. 2 TOUR",
+      "genre": "hip hop",
+      "family": "Hip hop"
+     },
+     {
+      "title": "Redveil",
+      "date": "2026-02-21",
+      "venue": "Theatre of Living Arts",
+      "city": "Philadelphia",
+      "genre": "hip hop",
+      "family": "Hip hop",
+      "plays": 222,
+      "clip": "redveil-260221"
+     }
+    ]
+   },
+   {
+    "name": "B",
+    "tracks": [
+     {
+      "title": "BigXthaPlug",
+      "date": "2024-11-06",
+      "venue": "Theatre of Living Arts",
+      "city": "Philadelphia",
+      "genre": "hip hop",
+      "family": "Hip hop",
+      "plays": 510,
+      "clip": "bigxthaplug-241106"
+     },
+     {
+      "title": "Ro$ama",
+      "date": "2024-11-06",
+      "venue": "Theatre of Living Arts",
+      "city": "Philadelphia",
+      "genre": "hip hop",
+      "family": "Hip hop",
+      "plays": 1,
+      "clip": "rosama-241106"
+     },
+     {
+      "title": "Yung Hood",
+      "date": "2024-11-06",
+      "venue": "Theatre of Living Arts",
+      "city": "Philadelphia",
+      "genre": "hip hop",
+      "family": "Hip hop",
+      "clip": "yung-hood-241106"
+     },
+     {
+      "title": "MurdaGang PB",
+      "date": "2024-11-06",
+      "venue": "Theatre of Living Arts",
+      "city": "Philadelphia",
+      "genre": "hip hop",
+      "family": "Hip hop",
+      "clip": "murdagang-pb-241106"
+     },
+     {
+      "title": "Aaron May",
+      "date": "2024-05-28",
+      "venue": "Theatre of Living Arts",
+      "city": "Philadelphia",
+      "tour": "MAKEORBREAK North American Tour 2024",
+      "post": {
+       "url": "https://www.tiktok.com/@bghyped/video/7657933358114049311",
+       "views": "292K"
+      },
+      "plays": 415,
+      "clip": "aaron-may-240528"
+     },
+     {
+      "title": "Jay Millz",
+      "date": "2024-05-28",
+      "venue": "Theatre of Living Arts",
+      "city": "Philadelphia",
+      "tour": "MAKEORBREAK North American Tour 2024",
+      "clip": "jay-millz-240528"
+     },
+     {
+      "title": "Twenty24Four",
+      "date": "2024-05-28",
+      "venue": "Theatre of Living Arts",
+      "city": "Philadelphia",
+      "tour": "MAKEORBREAK North American Tour 2024",
+      "genre": "hip hop",
+      "family": "Hip hop",
+      "clip": "twenty24four-240528"
+     },
+     {
+      "title": "Eyedress",
+      "date": "2024-05-14",
+      "venue": "Theatre of Living Arts",
+      "city": "Philadelphia",
+      "genre": "indie rock",
+      "family": "Rock & indie",
+      "songs": 18,
+      "opener": "Can I See You Tonight?",
+      "closer": "I Don't Wanna Be Your Friend",
+      "setlist": "https://www.setlist.fm/setlist/eyedress/2024/the-theatre-of-living-arts-philadelphia-pa-63a97e83.html",
+      "plays": 14,
+      "clip": "eyedress-240514"
+     },
+     {
+      "title": "Na-Kel Smith",
+      "date": "2024-05-14",
+      "venue": "Theatre of Living Arts",
+      "city": "Philadelphia",
+      "genre": "hip hop",
+      "family": "Hip hop",
+      "clip": "nakel-smith-240514"
+     },
+     {
+      "title": "Danny Brown",
+      "date": "2024-03-13",
+      "venue": "Theatre of Living Arts",
+      "city": "Philadelphia",
+      "tour": "Quaranta '24",
+      "genre": "hip hop",
+      "family": "Hip hop",
+      "songs": 22,
+      "opener": "Quaranta",
+      "closer": "Side B (Dope Song)",
+      "setlist": "https://www.setlist.fm/setlist/danny-brown/2024/the-theatre-of-living-arts-philadelphia-pa-7baade8c.html",
+      "plays": 5,
+      "clip": "danny-brown-240313"
+     },
+     {
+      "title": "Bruiser Wolf",
+      "date": "2024-03-13",
+      "venue": "Theatre of Living Arts",
+      "city": "Philadelphia",
+      "tour": "Quaranta '24",
+      "clip": "bruiser-wolf-240313"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "clubs",
+  "group": "venue",
+  "title": "Clubs & Theaters",
+  "years": "2023–26",
+  "nights": 6,
+  "pressing": {
+   "kind": "galaxy",
+   "colors": [
+    "#1b2140",
+    "#7c8fd0",
+    "#e6e9f5"
+   ],
+   "opacity": 1,
+   "name": "Midnight galaxy"
+  },
+  "ink": "#1c2230",
+  "paper": "#d5dae2",
+  "sides": [
+   {
+    "name": "A",
+    "tracks": [
+     {
+      "title": "Daine",
+      "date": "2026-12-05",
+      "venue": "Warehouse on Watts",
+      "city": "Philadelphia",
+      "tour": "the In Endless Awe & Agony tour",
+      "genre": "electropop",
+      "family": "Pop",
+      "post": {
+       "url": "https://www.tiktok.com/@bghyped/video/7716271309558123807",
+       "views": "1.2K"
+      },
+      "songs": 14,
+      "opener": "Go!",
+      "closer": "It's You",
+      "setlist": "https://www.setlist.fm/setlist/daine/2026/warehouse-on-watts-philadelphia-pa-437d279f.html",
+      "plays": 51,
+      "clip": "daine-261205"
+     },
+     {
+      "title": "Eilish Constance",
+      "date": "2026-12-05",
+      "venue": "Warehouse on Watts",
+      "city": "Philadelphia",
+      "tour": "the In Endless Awe & Agony tour",
+      "genre": "pop",
+      "family": "Pop",
+      "clip": "eilish-constance-261205"
+     },
+     {
+      "title": "Slayr",
+      "date": "2026-09-01",
+      "venue": "Brooklyn Bowl Philadelphia",
+      "city": "Philadelphia",
+      "tour": "Half Blood Tour",
+      "genre": "hip hop",
+      "family": "Hip hop",
+      "post": {
+       "url": "https://www.tiktok.com/@bghyped/video/7680930988913855775",
+       "views": "4.7K"
+      },
+      "songs": 21,
+      "opener": "Holding",
+      "closer": "Turn It Up",
+      "setlist": "https://www.setlist.fm/setlist/slayr/2026/brooklyn-bowl-philadelphia-philadelphia-pa-53722f99.html",
+      "plays": 662,
+      "clip": "slayr-260901"
+     },
+     {
+      "title": "Roy Blair",
+      "date": "2025-11-01",
+      "venue": "Bowery Ballroom",
+      "city": "New York",
+      "genre": "alternative",
+      "family": "Rock & indie",
+      "songs": 14,
+      "opener": "Karaoke",
+      "closer": "Garden",
+      "setlist": "https://www.setlist.fm/setlist/roy-blair/2025/bowery-ballroom-new-york-ny-3b4eb484.html",
+      "plays": 3,
+      "clip": "roy-blair-251101"
+     }
+    ]
+   },
+   {
+    "name": "B",
+    "tracks": [
+     {
+      "title": "Ken Carson",
+      "date": "2024-08-21",
+      "venue": "Terminal 5",
+      "city": "New York",
+      "tour": "Chaos World Tour",
+      "genre": "hip hop",
+      "family": "Hip hop",
+      "plays": 2166,
+      "times": 3
+     },
+     {
+      "title": "OT7 Quanny",
+      "date": "2024-04-06",
+      "venue": "NOTO Philadelphia",
+      "city": "Philadelphia",
+      "plays": 277,
+      "clip": "ot7-quanny-240406"
+     },
+     {
+      "title": "Don Toliver",
+      "date": "2023-06-29",
+      "venue": "The Theater at Madison Square Garden",
+      "city": "New York",
+      "tour": "Love Sick",
+      "genre": "trap",
+      "family": "Hip hop",
+      "post": {
+       "url": "https://www.tiktok.com/@bghyped/video/7660172086471593246",
+       "views": "740"
+      },
+      "songs": 28,
+      "opener": "Private Landing",
+      "closer": "No Photos",
+      "setlist": "https://www.setlist.fm/setlist/don-toliver/2023/the-theater-at-madison-square-garden-new-york-ny-3a7a5c3.html",
+      "plays": 2011,
+      "times": 2,
+      "clip": "don-toliver-230629"
+     },
+     {
+      "title": "Pi'erre Bourne",
+      "date": "2023-06-29",
+      "venue": "The Theater at Madison Square Garden",
+      "city": "New York",
+      "tour": "Love Sick",
+      "genre": "hip hop",
+      "family": "Hip hop",
+      "plays": 1547,
+      "clip": "pierre-bourne-230629"
+     },
+     {
+      "title": "TisaKorean",
+      "date": "2023-06-29",
+      "venue": "The Theater at Madison Square Garden",
+      "city": "New York",
+      "tour": "Love Sick",
+      "genre": "hip hop",
+      "family": "Hip hop",
+      "clip": "tisakorean-230629"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "arenas",
+  "group": "venue",
+  "title": "Arenas & Stadiums",
+  "years": "2023–26",
+  "nights": 6,
+  "pressing": {
+   "kind": "smoke",
+   "colors": [
+    "#8f1420",
+    "#1b0507",
+    "#b8303a"
+   ],
+   "opacity": 0.84,
+   "name": "Oxblood smoke"
+  },
+  "ink": "#6d1019",
+  "paper": "#e9c9b4",
+  "sides": [
+   {
+    "name": "A",
+    "tracks": [
+     {
+      "title": "beabadoobee",
+      "date": "2026-10-02",
+      "venue": "Liacouras Center",
+      "city": "Philadelphia",
+      "tour": "Powerlines",
+      "genre": "indie pop",
+      "family": "Pop",
+      "post": {
+       "url": "https://www.tiktok.com/@bghyped/video/7693270237206285598",
+       "views": "587.1K"
+      },
+      "songs": 28,
+      "opener": "Sun Has Set",
+      "closer": "Beaches",
+      "setlist": "https://www.setlist.fm/setlist/beabadoobee/2026/liacouras-center-philadelphia-pa-6b724e22.html",
+      "plays": 160,
+      "clip": "beabadoobee-261002"
+     },
+     {
+      "title": "Wisp",
+      "date": "2026-10-02",
+      "venue": "Liacouras Center",
+      "city": "Philadelphia",
+      "tour": "Powerlines",
+      "genre": "shoegaze",
+      "family": "Rock & indie",
+      "songs": 1,
+      "opener": "Your face",
+      "setlist": "https://www.setlist.fm/setlist/wisp/2026/liacouras-center-philadelphia-pa-73724ed9.html",
+      "plays": 16,
+      "times": 2,
+      "clip": "wisp-261002"
+     },
+     {
+      "title": "Twice",
+      "date": "2026-02-24",
+      "venue": "Xfinity Mobile Arena",
+      "city": "Philadelphia",
+      "tour": "THIS IS FOR",
+      "genre": "k-pop",
+      "family": "K-pop",
+      "post": {
+       "url": "https://www.tiktok.com/@bghyped/video/7647542966143208735",
+       "views": "1.3K"
+      },
+      "songs": 29,
+      "opener": "THIS IS FOR",
+      "closer": "TWICE Song",
+      "setlist": "https://www.setlist.fm/setlist/twice/2026/xfinity-mobile-arena-philadelphia-pa-5b411b50.html",
+      "plays": 240,
+      "clip": "twice-260224"
+     },
+     {
+      "title": "Playboi Carti",
+      "date": "2025-11-10",
+      "venue": "Xfinity Mobile Arena",
+      "city": "Philadelphia",
+      "tour": "Antagonist Tour",
+      "genre": "hip hop",
+      "family": "Hip hop",
+      "songs": 28,
+      "opener": "POP OUT",
+      "closer": "Made It This Far",
+      "setlist": "https://www.setlist.fm/setlist/playboi-carti/2025/xfinity-mobile-arena-philadelphia-pa-3340a851.html",
+      "plays": 5118,
+      "clip": "playboi-carti-251110"
+     },
+     {
+      "title": "Ken Carson",
+      "date": "2025-11-10",
+      "venue": "Xfinity Mobile Arena",
+      "city": "Philadelphia",
+      "tour": "Antagonist Tour",
+      "genre": "hip hop",
+      "family": "Hip hop",
+      "songs": 17,
+      "opener": "Lord Of Chaos",
+      "closer": "Fighting My Demons",
+      "setlist": "https://www.setlist.fm/setlist/ken-carson/2025/xfinity-mobile-arena-philadelphia-pa-b4fe94a.html",
+      "plays": 2166,
+      "times": 3,
+      "clip": "ken-carson-251110"
+     },
+     {
+      "title": "Destroy Lonely",
+      "date": "2025-11-10",
+      "venue": "Xfinity Mobile Arena",
+      "city": "Philadelphia",
+      "tour": "Antagonist Tour",
+      "genre": "hip hop",
+      "family": "Hip hop",
+      "songs": 12,
+      "opener": "LOCK IN",
+      "closer": "if looks could kill",
+      "setlist": "https://www.setlist.fm/setlist/destroy-lonely/2025/xfinity-mobile-arena-philadelphia-pa-1b4fe948.html",
+      "plays": 1196,
+      "times": 2,
+      "clip": "destroy-lonely-251110"
+     },
+     {
+      "title": "Homixide Gang",
+      "date": "2025-11-10",
+      "venue": "Xfinity Mobile Arena",
+      "city": "Philadelphia",
+      "tour": "Antagonist Tour",
+      "genre": "hip hop",
+      "family": "Hip hop",
+      "plays": 658,
+      "clip": "homixide-gang-251110"
+     },
+     {
+      "title": "Apollo Red",
+      "date": "2025-11-10",
+      "venue": "Xfinity Mobile Arena",
+      "city": "Philadelphia",
+      "tour": "Antagonist Tour",
+      "genre": "hip hop",
+      "family": "Hip hop",
+      "clip": "apollo-red-251110"
+     }
+    ]
+   },
+   {
+    "name": "B",
+    "tracks": [
+     {
+      "title": "Kendrick Lamar",
+      "date": "2025-05-05",
+      "venue": "Lincoln Financial Field",
+      "city": "Philadelphia",
+      "tour": "Grand National Tour",
+      "genre": "hip hop",
+      "family": "Hip hop",
+      "plays": 871,
+      "times": 2,
+      "clip": "kendrick-lamar-250505"
+     },
+     {
+      "title": "SZA",
+      "date": "2025-05-05",
+      "venue": "Lincoln Financial Field",
+      "city": "Philadelphia",
+      "tour": "Grand National Tour",
+      "genre": "contemporary r&b",
+      "family": "R&B",
+      "plays": 207,
+      "times": 2,
+      "clip": "sza-250505"
+     },
+     {
+      "title": "Travis Scott",
+      "date": "2023-12-10",
+      "venue": "Wells Fargo Center",
+      "city": "Philadelphia",
+      "tour": "Utopia Tour Presents Circus Maximus",
+      "genre": "hip hop",
+      "family": "Hip hop",
+      "post": {
+       "url": "https://www.tiktok.com/@bghyped/video/7650995221098024223",
+       "views": "660"
+      },
+      "songs": 31,
+      "opener": "HYAENA",
+      "closer": "TELEKINESIS",
+      "setlist": "https://www.setlist.fm/setlist/travis-scott/2023/wells-fargo-center-philadelphia-pa-23ae2857.html",
+      "plays": 3928,
+      "clip": "travis-scott-231210"
+     },
+     {
+      "title": "Teezo Touchdown",
+      "date": "2023-12-10",
+      "venue": "Wells Fargo Center",
+      "city": "Philadelphia",
+      "tour": "Utopia Tour Presents Circus Maximus",
+      "genre": "hip hop",
+      "family": "Hip hop",
+      "songs": 10,
+      "opener": "5 O'Clock",
+      "closer": "RUNITUP",
+      "setlist": "https://www.setlist.fm/setlist/teezo-touchdown/2023/wells-fargo-center-philadelphia-pa-3bae2854.html",
+      "plays": 7,
+      "clip": "teezo-touchdown-231210"
+     },
+     {
+      "title": "Lil Uzi Vert",
+      "date": "2023-12-10",
+      "venue": "Wells Fargo Center",
+      "city": "Philadelphia",
+      "tour": "Utopia Tour Presents Circus Maximus",
+      "genre": "hip hop",
+      "family": "Hip hop",
+      "plays": 2216,
+      "times": 2,
+      "clip": "lil-uzi-vert-231210"
+     },
+     {
+      "title": "Joji",
+      "date": "2023-10-31",
+      "venue": "Wells Fargo Center",
+      "city": "Philadelphia",
+      "tour": "Pandemonium Tour",
+      "genre": "lo-fi hip hop",
+      "family": "Hip hop",
+      "songs": 16,
+      "opener": "Sanctuary",
+      "closer": "Glimpse of Us",
+      "setlist": "https://www.setlist.fm/setlist/joji/2023/wells-fargo-center-philadelphia-pa-3a061d3.html",
+      "plays": 94,
+      "clip": "joji-231031"
+     },
+     {
+      "title": "Kenny Beats",
+      "date": "2023-10-31",
+      "venue": "Wells Fargo Center",
+      "city": "Philadelphia",
+      "tour": "Pandemonium Tour",
+      "genre": "hip hop",
+      "family": "Hip hop",
+      "plays": 81,
+      "times": 2,
+      "clip": "kenny-beats-231031"
+     },
+     {
+      "title": "Savagerealm",
+      "date": "2023-10-31",
+      "venue": "Wells Fargo Center",
+      "city": "Philadelphia",
+      "tour": "Pandemonium Tour",
+      "genre": "hip hop",
+      "family": "Hip hop",
+      "songs": 3,
+      "opener": "Bora Bora",
+      "closer": "Gary's Song",
+      "setlist": "https://www.setlist.fm/setlist/savagerealm/2023/wells-fargo-center-philadelphia-pa-3a04923.html",
+      "plays": 1,
+      "clip": "savagerealm-231031"
+     },
+     {
+      "title": "Lil Toe",
+      "date": "2023-10-31",
+      "venue": "Wells Fargo Center",
+      "city": "Philadelphia",
+      "tour": "Pandemonium Tour",
+      "genre": "hip hop",
+      "family": "Hip hop",
+      "songs": 10,
+      "opener": "Bulletproof",
+      "closer": "INSOMNIA DREAMS",
+      "setlist": "https://www.setlist.fm/setlist/lil-toe/2023/wells-fargo-center-philadelphia-pa-13a0491d.html",
+      "clip": "lil-toe-231031"
+     }
+    ]
+   }
+  ]
+ }
+]

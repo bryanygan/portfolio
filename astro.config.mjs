@@ -8,6 +8,8 @@ import sitemap from '@astrojs/sitemap';
 export default defineConfig({
   site: 'https://bryangan.com',
   vite: {
+    // Builds and checks rewrite the cache, which breaks a dev server sharing it.
+    cacheDir: process.argv.includes('dev') ? 'node_modules/.vite-dev' : 'node_modules/.vite',
     server: {
       host: true,
       allowedHosts: ['.ngrok-free.app', '.ngrok.io'],

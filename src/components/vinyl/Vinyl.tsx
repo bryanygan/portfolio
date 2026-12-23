@@ -1,0 +1,296 @@
+import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
+import {
+  LuArchive, LuArrowUpRight, LuBookOpen, LuDisc3, LuFileText, LuListMusic, LuPlus, LuSquare, LuVolume2, LuVolumeX,
+} from 'react-icons/lu';
+import { analytics, artistCount, at, credits, cue, cued, desk, keepsakes, liveRecords, loadShelf, mostSeen, nights, profile, rotation } from './catalog';
+import { Crates, sorts, type Sort } from './Crates';
+import { Gallery } from './Gallery';
+import { ownedBy, Player, Swatch } from './Player';
+import { Sheet, useCompact } from './Sheet';
+import { createSound } from './sound';
+import type { Stage, StageEvent } from './stage';
+import { durations, idle, transport } from './transport';
+import type { Ref, Release, View } from './types';
+
+// Start on the 3D code while the page is still waking up.
+const stageCode = typeof window === 'undefined' ? null : import('./stage');
+stageCode?.catch(() => {});
+
+const views = [
+  ['Jacket', LuSquare], ['Tracklist', LuListMusic], ['Gatefold', LuBookOpen],
+  ['Insert', LuFileText], ['Crates', LuArchive], ['Turntable', LuDisc3],
+] as const;
+
+function Bar({ value, label }: { value: number; label: string }) {
+  return <div className="bar"><i role="progressbar" aria-label={label} aria-valuenow={value} aria-valuemin={0} aria-valuemax={100}><b style={{ transform: `scaleX(${value / 100})` }} /></i><span>{label}</span></div>;
+}
+
+export default function Vinyl() {
+  const [view, setView] = useState<View>('Jacket');
+  const [open, setOpen] = useState(false);
+  const [flipped, setFlipped] = useState(false);
+  const [crate, setCrate] = useState<'live' | 'shelf'>('live');
+  const [index, setIndex] = useState({ live: 0, shelf: 0 });
+  const [pulled, setPulled] = useState(false);
+  const [sort, setSort] = useState<Sort>('artist');
+  const [raw, setRaw] = useState<Release[]>([]);
+  const [failed, setFailed] = useState(false);
+  const [hover, setHover] = useState<number | null>(null);
+  const [deck, dispatch] = useReducer(transport, idle);
+  const [sound, setSound] = useState(false);
+  const [mode, setMode] = useState<'loading' | '3d' | 'flat'>('loading');
+  const [progress, setProgress] = useState(12);
+  const [room, setRoom] = useState({ crates: false, deck: false, value: 0 });
+  const [flicked, setFlicked] = useState(false);
+  const [handled, setHandled] = useState(false);
+  const [restarts, setRestarts] = useState(0);
+  const compact = useCompact();
+  const canvas = useRef<HTMLCanvasElement>(null), stage = useRef<Stage | null>(null);
+  const pages = useRef<Partial<Record<'back' | 'inside' | 'leaf' | 'credits' | 'rotation', HTMLDivElement | null>>>({});
+  const audio = useRef<ReturnType<typeof createSound> | null>(null);
+  const main = useRef<HTMLElement>(null);
+
+  const shelf = useMemo(() => sort === 'artist' ? raw : [...raw].sort(sorts[sort][1]), [raw, sort]);
+  const list = crate === 'live' ? liveRecords : shelf;
+
+  // There is only one copy: what is on the turntable can't be in your hand.
+  const playing = !!deck.record && list[index[crate]]?.id === deck.record.id, inHand = pulled && !playing;
+
+  const waking = mode === 'loading';
+  useEffect(() => { if (!waking) loadShelf().then(setRaw, () => setFailed(true)); }, [waking]);
+
+  function show(next: View) {
+    setView(next);
+    setPulled(false);
+    if (next !== 'Jacket') setOpen(false);
+    if (next === 'Insert') setFlipped(false);
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+  function play(to: Ref) {
+    dispatch({ type: 'play', to });
+    show('Turntable');
+  }
+  function navigate(next: View) {
+    if (next === 'Turntable' && deck.phase === 'empty') play(at(inHand ? list[index[crate]] : desk));
+    else show(next);
+    main.current?.focus({ preventScroll: true });
+  }
+  function browse(to: number | ((from: number) => number)) {
+    setFlicked(true);
+    setPulled(false);
+    setIndex(now => ({ ...now, [crate]: Math.max(0, Math.min(list.length - 1, typeof to === 'number' ? to : to(now[crate]))) }));
+  }
+  function dig(artist: string) {
+    const first = shelf.indexOf(ownedBy(shelf, artist)[0]);
+    if (first < 0) return;
+    show('Crates');
+    setCrate('shelf');
+    setIndex(now => ({ ...now, shelf: first }));
+    setPulled(true);
+  }
+
+  // The stage calls back outside React's render, so keep the latest handler in a ref.
+  const handle = useRef<(e: StageEvent) => void>(() => {});
+  handle.current = e => {
+    switch (e.type) {
+      case 'open': return setOpen(!open);
+      case 'insert': return navigate('Insert');
+      case 'desk': return play(at(desk));
+      case 'browse': return browse(e.index);
+      case 'nudge': return inHand ? setPulled(false) : browse(from => from + e.by);
+      case 'pull': return playing ? navigate('Turntable') : setPulled(true);
+      case 'putback': return setPulled(false);
+      case 'play': return play(at(list[index[crate]]));
+      case 'again': return setRestarts(n => n + 1);
+      case 'handled': return setHandled(true);
+      case 'flip': return setFlipped(e.on);
+      case 'progress': return setRoom(now => ({ ...now, value: e.value }));
+      case 'arrived': return setRoom(now => ({ ...now, [e.what]: true }));
+      case 'failed': return setMode('flat');
+      case 'hover': return setHover(e.track);
+      case 'cue': return deck.record && play(at(deck.record, deck.side, e.track));
+    }
+  };
+  const state = { view, open, flipped, crate, index: index[crate], pulled: inHand, live: liveRecords, shelf, desk, deck };
+  const latest = useRef(state);
+  latest.current = state;
+  useEffect(() => { stage.current?.set(latest.current); });
+
+  useEffect(() => {
+    let gone = false;
+    const lost = () => { stage.current = null; setMode('flat'); };
+    const node = canvas.current!;
+    node.addEventListener('webglcontextlost', lost);
+    setProgress(35);
+    stageCode!.then(({ mount }) => {
+      if (gone) return;
+      setProgress(65);
+      return mount(node, e => handle.current(e));
+    }).then(made => {
+      if (!made) return;
+      if (gone) return made.dispose();
+      for (const [name, el] of Object.entries(pages.current)) if (el) made.page(el, name as 'back');
+      made.set(latest.current);
+      stage.current = made;
+      setMode('3d');
+    }).catch(error => {
+      console.warn('3D view unavailable, showing the flat version.', error);
+      if (!gone) setMode('flat');
+    });
+    return () => {
+      gone = true;
+      node.removeEventListener('webglcontextlost', lost);
+      stage.current?.dispose();
+      stage.current = null;
+    };
+  }, []);
+
+  // Each phase hands over to the next; nothing here waits for the visitor.
+  useEffect(() => {
+    const length = durations[deck.phase];
+    // The needle waits for the turntable to be carried in.
+    if (!length || (mode === '3d' && !room.deck) || mode === 'loading') return;
+    const quick = mode === 'flat' || matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const timer = window.setTimeout(() => dispatch({ type: 'advance' }), quick ? 0 : length);
+    return () => window.clearTimeout(timer);
+    // Asking for another track part-way through a phase must not start it over.
+  }, [deck.phase, deck.record, deck.side, deck.track, mode, room.deck, restarts]);
+
+  // The address follows the needle, and opening one drops the needle there.
+  const jump = useRef(() => {});
+  jump.current = () => { const to = cued(location.hash.slice(1)); if (to) play(to); };
+  useEffect(() => { if (mode !== 'loading') jump.current(); }, [mode]);
+  useEffect(() => {
+    const listen = () => jump.current();
+    window.addEventListener('hashchange', listen);
+    return () => window.removeEventListener('hashchange', listen);
+  }, []);
+  useEffect(() => {
+    if (mode === 'loading' || (view === 'Turntable' && deck.phase !== 'playing')) return;
+    const id = view === 'Turntable' ? cue(at(deck.record!, deck.side, deck.track)) : '';
+    if (location.hash.slice(1) !== id) history.replaceState(null, '', location.pathname + location.search + (id && '#' + id));
+  }, [mode, view, deck]);
+
+  useEffect(() => () => audio.current?.close(), []);
+  useEffect(() => {
+    if (!sound || deck.phase !== 'playing') return audio.current?.stop();
+    audio.current?.start(deck.record!.crate === 'desk' ? deck.track : null);
+  }, [sound, deck.phase, deck.record, deck.track]);
+
+  function keys(e: KeyboardEvent) {
+    if (document.querySelector('dialog[open]') || e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement) return;
+    if (e.key === 'Escape') return inHand ? setPulled(false) : navigate('Jacket');
+    const by = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
+    if (view !== 'Crates' || !by) return;
+    e.preventDefault();
+    browse(from => from + by);
+  }
+  // On the window, since clicking the canvas leaves nothing focused.
+  const onKey = useRef(keys);
+  onKey.current = keys;
+  useEffect(() => {
+    const listen = (e: KeyboardEvent) => onKey.current(e);
+    window.addEventListener('keydown', listen);
+    return () => window.removeEventListener('keydown', listen);
+  }, []);
+
+  const coming = mode === '3d' && ((view === 'Crates' && !room.crates) || (view === 'Turntable' && !room.deck));
+  const spare = view === 'Turntable' ? deck.want?.record ?? deck.record : view === 'Crates' ? list[index[crate]] : desk;
+  return (
+    <div className="pressing" data-view={view} data-mode={mode} data-pulled={inHand} data-ready={mode === 'flat' || (room.crates && room.deck)}>
+      <canvas ref={canvas} className="stage" aria-hidden="true" />
+      <p className="tip" aria-hidden="true" />
+      <header>
+        <h1><span className="brand-disc" aria-hidden="true" />Bryan Gan<span className="sr-only">, Off the Clock</span></h1>
+        <div className="tools">
+          <button aria-pressed={sound} aria-label="Sound" onClick={() => {
+            audio.current ??= createSound();
+            setSound(!sound);
+          }}>{sound ? <LuVolume2 /> : <LuVolumeX />}<span>Sound {sound ? 'on' : 'off'}</span></button>
+          <a href="/">Portfolio <LuArrowUpRight /></a>
+        </div>
+      </header>
+      <main ref={main} tabIndex={-1} aria-label={view}>
+        <div className="free">
+          {waking && <div className="loader">
+            <picture><source media="(max-width: 860px), (max-height: 520px)" srcSet="/vinyl/cover-small.webp" /><img src="/vinyl/cover.webp" alt="" crossOrigin="anonymous" /></picture>
+            <Bar value={progress} label="Taking it out of the sleeve" />
+          </div>}
+          {coming && <div className="loader"><Bar value={room.value} label={view === 'Crates' ? 'Carrying the crates over' : 'Setting up the turntable'} /></div>}
+          {mode === 'flat' && spare && ['Jacket', 'Crates', 'Turntable'].includes(view) && <img className="spare" src={spare.cover} alt={spare.title} />}
+        </div>
+        <div className="pages">
+          <div className="page back" ref={el => { pages.current.back = el; }} data-off={view !== 'Tracklist'} inert={compact || view !== 'Tracklist'}>
+            <div className="print-line"><span>Bryan Gan</span><span>BG–001</span></div>
+            <h2>Off the Clock</h2>
+            <div className="columns">
+              <section>
+                <h3>The projects</h3>
+                {desk.sides[0].tracks.map((t, i) => <button key={t.title} onClick={() => play(at(desk, 0, i))}><span>A{i + 1}</span>{t.title}</button>)}
+                <h3>The packaging</h3>
+                <button onClick={() => navigate('Jacket')}>Front cover</button>
+                <button onClick={() => navigate('Gatefold')}>Inside the gatefold</button>
+                <button onClick={() => navigate('Insert')}>Insert, credits</button>
+                <button onClick={() => { navigate('Crates'); setCrate('shelf'); }}>My record collection</button>
+              </section>
+              <section>
+                {([['Festivals', 'festival'], ['By venue', 'venue']] as const).map(([name, group]) => <div key={group}>
+                  <h3>{name}</h3>
+                  {liveRecords.filter(r => r.group === group).map(r => <button key={r.id} onClick={() => play(at(r))}><Swatch record={r} />{r.title}</button>)}
+                </div>)}
+              </section>
+            </div>
+            <div className="print-line"><span>Philadelphia, PA</span><span className="barcode" /></div>
+          </div>
+          {/* Each half of the gatefold carries its own, so they swing with it. */}
+          {(['leaf', 'inside'] as const).map((name, half) => (
+            <div key={name} className={half ? 'page inside' : 'page inside leaf'} ref={el => { pages.current[name] = el; }} data-off={view !== 'Gatefold'} inert={compact || view !== 'Gatefold'}>
+              {keepsakes.filter(k => +(k.x >= 50) === half).map(k => (
+                <button key={k.name} style={{ left: k.x * 2 - 100 * half + '%', top: k.y + '%' }} onClick={() => play(at(desk, 0, k.track))}
+                  aria-label={`${k.name}, plays ${desk.sides[0].tracks[k.track].title}`}><LuPlus /><span>{desk.sides[0].tracks[k.track].title}</span></button>
+              ))}
+              {half === 1 && <Gallery />}
+            </div>
+          ))}
+          <div className="page credits" ref={el => { pages.current.credits = el; }} data-off={view !== 'Insert' || flipped} inert={compact || view !== 'Insert' || flipped}>
+            <h2>Credits</h2>
+            <dl>
+              {credits.map(([year, company, role]) => <div key={year}><dt>{year}</dt><dd><b>{company}</b>{role}</dd></div>)}
+            </dl>
+            <div className="figures">
+              <a href={profile} target="_blank" rel="noreferrer">TikTok, @bghyped <LuArrowUpRight /></a>
+              <span>May 27, 2026 to present</span>
+              <ul>{analytics.map(([value, label]) => <li key={label}><b>{value}</b>{label}</li>)}</ul>
+            </div>
+          </div>
+          <div className="page rotation" ref={el => { pages.current.rotation = el; }} data-off={view !== 'Insert' || !flipped} inert={compact || view !== 'Insert' || !flipped}>
+            <h2>In rotation</h2>
+            <p className="total"><b>116,575</b> plays on Last.fm since August 2020</p>
+            <dl>{rotation.map(([kind, name, count]) => <div key={kind}><dt>Top {kind.toLowerCase()}</dt><dd><b>{name}</b>{count} plays</dd></div>)}</dl>
+            <div className="figures">
+              <b>Seen live since 2023</b>
+              <ul>{[[nights, 'nights'], [artistCount, 'artists'], [mostSeen[0][1] + '×', mostSeen.map(([name]) => name).slice(0, 2).join(', ')]].map(([value, label]) => <li key={label}><b>{value}</b>{label}</li>)}</ul>
+            </div>
+          </div>
+        </div>
+        {compact && !waking && <Sheet {...{ view, flipped, play }} flip={setFlipped} go={navigate} shelf={() => { navigate('Crates'); setCrate('shelf'); }} />}
+        {compact && view === 'Crates' && mode === '3d' && room.crates && !flicked && !inHand && <p className="hint">Swipe to flip, tap to pull one out</p>}
+        {compact && view === 'Insert' && mode === '3d' && !handled && <p className="hint">Drag the sheet to move it, swipe to flip it</p>}
+        {view === 'Crates' && <Crates {...{ crate, list, sort, failed, browse, play, playing }} pulled={inHand} deck={() => navigate('Turntable')} index={index[crate]}
+          setCrate={c => { setCrate(c); setPulled(false); }} pull={setPulled}
+          setSort={s => { setSort(s); setPulled(false); setIndex(now => ({ ...now, shelf: 0 })); }} />}
+        {view === 'Turntable' && <Player {...{ deck, dispatch, play, sound, hover, shelf, dig }} back={() => show('Crates')} />}
+        {view === 'Jacket' && <div className="guide">
+          <button onClick={() => play(at(desk))}>Play the record</button>
+          <button onClick={() => navigate('Crates')}>Dig through the crates</button>
+        </div>}
+        {view === 'Insert' && !compact && <div className="guide"><button onClick={() => setFlipped(!flipped)}>{flipped ? 'Flip to credits' : 'Flip to listening history'}</button>{mode === '3d' && !handled && <span>or flick it, and drag to move it</span>}</div>}
+      </main>
+      <footer>
+        <nav aria-label="Explore the album">
+          {views.map(([name, Icon]) => <button key={name} aria-current={view === name ? 'page' : undefined} onClick={() => navigate(name)}><Icon />{name}</button>)}
+        </nav>
+      </footer>
+    </div>
+  );
+}

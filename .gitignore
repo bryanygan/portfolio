@@ -64,6 +64,10 @@ claude-workspace/
 *.claude
 
 # Temporary files
+# Original personal media and Photos exports. Web copies live in public/vinyl.
+/gallery/
+# Concert clips are uploaded with `npm run upload`.
+/public/vinyl/live/*.mp4
 *.tmp
 *.temp
 .temp/
@@ -120,3 +124,8 @@ pnpm-lock.yaml.backup
 
 # Playwright MCP snapshots
 .playwright-mcp/
+
+# Blender scenes, rebuilt by the scripts in models
+*.blend
+*.blend1
+models/__pycache__/

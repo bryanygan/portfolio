@@ -1,0 +1,191 @@
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { artistCount, at, cue, cued, desk, genres, keepsakes, liveRecords, search, sets } from '../src/components/vinyl/catalog';
+import { edgeAt, reach, released, turnAt } from '../src/components/vinyl/gesture';
+import { armYaw, grooveRadius, nearestGroove, stylusAt } from '../src/components/vinyl/grooves';
+import { durations, idle, transport, type Deck } from '../src/components/vinyl/transport';
+import type { LiveTrack } from '../src/components/vinyl/types';
+
+const shelf = JSON.parse(readFileSync('public/vinyl/collection.json', 'utf8'));
+const advance = (d: Deck) => transport(d, { type: 'advance' });
+// Run every timed phase until the deck settles, recording the order.
+function settle(d: Deck) {
+  const phases = [d.phase];
+  while (durations[d.phase]) { d = advance(d); phases.push(d.phase); }
+  return { deck: d, phases };
+}
+const start = settle(transport(idle, { type: 'play', to: at(desk, 0, 1) }));
+
+// Same rule as scripts/vinyl/footage.mjs, which needs the private album to load.
+const clipName = (artist: string, date: string) => artist.normalize('NFKD').replace(/\$/g, 's').replace(/[^\w ]/g, '').trim().toLowerCase().replace(/\s+/g, '-') + '-' + date.slice(2).replace(/-/g, '');
+
+describe('needle geometry', () => {
+  it('puts the stylus on each groove and maps the tip back to its track', () => {
+    for (const size of [7, 12] as const) for (const count of [1, 3, 17]) for (let i = 0; i < count; i++) {
+      const radius = grooveRadius(i + .5, count, size);
+      const tip = stylusAt(armYaw(radius));
+      expect(Math.hypot(tip.x, tip.y)).toBeCloseTo(radius, 8);
+      expect(nearestGroove(radius, count, size)).toBe(i);
+    }
+  });
+  it('rests clear of the platter', () => {
+    const tip = stylusAt(0);
+    expect(Math.hypot(tip.x, tip.y)).toBeGreaterThan(1.7);
+  });
+  it('clamps to the first and last track', () => {
+    expect(nearestGroove(1.5, 3)).toBe(0);
+    expect(nearestGroove(.4, 3)).toBe(2);
+  });
+});
+
+describe('the insert in the hand', () => {
+  const letGo = (d: Partial<Parameters<typeof released>[0]>) => released({ turning: 0, from: 1.4, to: 1.4, dx: 0, dy: 0, ms: 150, speed: 0, ...d });
+  it('turns from the edges, inward, and moves from the middle', () => {
+    expect([edgeAt(-1.4), edgeAt(0), edgeAt(1.4)]).toEqual([1, 0, -1]);
+    expect([edgeAt(.8), edgeAt(.8, true)]).toEqual([0, -1]);
+  });
+  it('flips on a quick sideways flick, the way it went', () => {
+    expect(letGo({ dx: 90, dy: 20, speed: 1 })).toBe(1);
+    expect(letGo({ dx: -90, dy: 20, speed: -1 })).toBe(-1);
+    expect(letGo({ turning: -1, to: 1, dx: -60, speed: -1 })).toBe(-1);
+  });
+  it('never flips on a slow, short, upright or stopped drag', () => {
+    expect(letGo({ dx: 300, ms: 900, speed: 1 })).toBe(0);
+    expect(letGo({ dx: 20, speed: 1 })).toBe(0);
+    expect(letGo({ dx: 60, dy: 90, speed: 1 })).toBe(0);
+    expect(letGo({ dx: 200, speed: 0 })).toBe(0);
+  });
+  it('completes a turn past a third, unless thrown back', () => {
+    const turn = { turning: -1 as const, dx: -200, ms: 900 };
+    expect(letGo({ ...turn, to: .6 })).toBe(0);
+    expect(letGo({ ...turn, to: .3 })).toBe(-1);
+    expect(letGo({ ...turn, to: .3, speed: 1 })).toBe(0);
+  });
+  it('is edge-on half way, and goes no further than face down', () => {
+    expect(turnAt(1.4, 1.4)).toBe(0);
+    expect(turnAt(-1.4, 0)).toBeCloseTo(Math.PI / 2);
+    expect(turnAt(1.4, -9)).toBeCloseTo(Math.PI);
+  });
+  it('keeps most of the sheet where it can be reached', () => {
+    expect(reach(3.3)).toBeCloseTo(1.35);
+    expect(reach(.2)).toBe(0);
+  });
+});
+
+describe('automatic playback', () => {
+  it('goes from an empty deck to playing after a single choice', () => {
+    expect(start.phases).toEqual(['loading', 'aiming', 'lowering', 'playing']);
+    expect(start.deck).toMatchObject({ track: 1, want: null });
+  });
+  it('lifts and swings within a side', () => {
+    const { deck, phases } = settle(transport(start.deck, { type: 'play', to: at(desk, 0, 2) }));
+    expect(phases).toEqual(['lifting', 'aiming', 'lowering', 'playing']);
+    expect(deck.track).toBe(2);
+  });
+  it('flips the disc for another side and swaps it for another record', () => {
+    const swap = settle(transport(start.deck, { type: 'play', to: at(liveRecords[0], 0, 0) }));
+    expect(swap.phases).toEqual(['lifting', 'parking', 'unloading', 'loading', 'aiming', 'lowering', 'playing']);
+    const flip = settle(transport(swap.deck, { type: 'play', to: at(liveRecords[0], 1, 3) }));
+    expect(flip.phases).toEqual(['lifting', 'parking', 'flipping', 'aiming', 'lowering', 'playing']);
+    expect(flip.deck).toMatchObject({ side: 1, track: 3 });
+  });
+  it('changes discs for a side that is on another one', () => {
+    const long = liveRecords.find(r => r.sides.length > 2)!;
+    const second = settle(transport(idle, { type: 'play', to: at(long, 1, 0) })).deck;
+    const { phases, deck } = settle(transport(second, { type: 'play', to: at(long, 2, 0) }));
+    expect(phases).toEqual(['lifting', 'parking', 'unloading', 'loading', 'aiming', 'lowering', 'playing']);
+    expect(deck.side).toBe(2);
+  });
+  it('leaves the disc alone when the choice is undone before the flip', () => {
+    const first = settle(transport(idle, { type: 'play', to: at(liveRecords[0], 0, 0) })).deck;
+    const parking = advance(transport(first, { type: 'play', to: at(liveRecords[0], 1, 0) }));
+    expect(parking.phase).toBe('parking');
+    expect(settle(transport(parking, { type: 'play', to: at(liveRecords[0], 0, 2) })).phases).toEqual(['parking', 'aiming', 'lowering', 'playing']);
+  });
+  it('reaches the latest choice from any phase', () => {
+    let d = transport(idle, { type: 'play', to: at(desk) });
+    for (let i = 0; i < 12; i++) {
+      const target = at(liveRecords[i % 3], i % 2, i % 4);
+      const { deck } = settle(transport(d, { type: 'play', to: target }));
+      expect([deck.record!.id, deck.side, deck.track, deck.phase]).toEqual([target.record.id, target.side, target.track, 'playing']);
+      d = advance(transport(d, { type: 'play', to: at(desk, 0, i % 3) }));
+    }
+  });
+  it('pauses in place and resumes', () => {
+    const paused = settle(transport(start.deck, { type: 'toggle' })).deck;
+    expect(paused).toMatchObject({ phase: 'raised', track: 1 });
+    expect(settle(transport(paused, { type: 'toggle' })).deck).toMatchObject({ phase: 'playing', track: 1 });
+  });
+});
+
+describe('records', () => {
+  const tracks = liveRecords.flatMap(r => r.sides.flatMap(s => s.tracks as LiveTrack[]));
+  it('presses every artist from every show exactly once', () => {
+    expect(new Set(tracks.map(t => t.date + t.title)).size).toBe(tracks.length);
+    expect(new Set(tracks.map(t => t.date)).size).toBe(55);
+    expect(new Set(liveRecords.map(r => r.pressing.name)).size).toBe(liveRecords.length);
+  });
+  it('plays every record from newest to oldest', () => {
+    for (const r of liveRecords) {
+      const dates = r.sides.flatMap(s => (s.tracks as LiveTrack[]).map(t => t.date));
+      expect(dates, r.title).toEqual([...dates].sort().reverse());
+    }
+    const festivals = liveRecords.filter(r => r.group === 'festival').map(r => r.years!);
+    expect(festivals.map(String)).toEqual([...festivals.map(String)].sort().reverse());
+  });
+  it('has every clip, poster and sleeve it refers to', () => {
+    // The clips themselves stay out of the repo, so a fresh copy has none.
+    const local = readdirSync('public/vinyl/live').some(f => f.endsWith('.mp4'));
+    for (const t of tracks) if (t.clip) for (const ext of local ? ['mp4', 'webp'] : ['webp']) expect(existsSync(`public/vinyl/live/${t.clip}.${ext}`), t.clip).toBe(true);
+    for (const r of [desk, ...liveRecords]) expect(existsSync('public' + r.cover.split('?')[0])).toBe(true);
+  });
+  it('only shows footage that was matched to that artist and night', () => {
+    const own = tracks.filter(t => t.clip);
+    expect(own.length).toBeGreaterThan(40);
+    for (const t of own) expect(t.clip).toBe(clipName(t.title, t.date));
+    expect(new Set(own.map(t => t.clip)).size).toBe(own.length);
+  });
+  it('files each night under its festival or its room', () => {
+    for (const r of liveRecords) {
+      const nights = r.sides.flatMap(s => s.tracks as LiveTrack[]);
+      expect(new Set(nights.map(t => t.date)).size).toBe(r.nights);
+      if (r.group === 'festival') expect(new Set(nights.map(t => t.venue)).size).toBe(1);
+    }
+    const rooms = (id: string) => new Set(liveRecords.find(r => r.id === id)!.sides.flatMap(s => (s.tracks as LiveTrack[]).map(t => t.venue)));
+    expect([...rooms('franklin')]).toEqual(['Franklin Music Hall']);
+    expect([...rooms('union-transfer')]).toEqual(['Union Transfer']);
+    expect([...rooms('tla')]).toEqual(['Theatre of Living Arts']);
+  });
+  it('gives every set its own address', () => {
+    const ids = sets.map(s => cue(s.ref));
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const s of sets) expect(cued(cue(s.ref))).toEqual(s.ref);
+    expect(cued(cue(at(desk, 0, 1)))).toEqual(at(desk, 0, 1));
+    for (const id of ['', 'nobody', '__proto__']) expect(cued(id)).toBeUndefined();
+  });
+  it('finds sets by artist, venue and genre', () => {
+    expect(search('wisp')[0].track.title).toBe('Wisp');
+    expect(search('union transfer').every(s => s.track.venue === 'Union Transfer')).toBe(true);
+    for (const [name, n] of genres) {
+      expect(search('', name)).toHaveLength(n);
+      expect(search('', name).every(s => s.track.family === name)).toBe(true);
+    }
+    expect(search('no such act')).toEqual([]);
+    expect(artistCount).toBe(new Set(tracks.map(t => t.title)).size);
+  });
+  it('keeps private and unconfirmed details off the site', () => {
+    const allowed = ['title', 'date', 'venue', 'city', 'tour', 'stage', 'start', 'genre', 'family', 'post', 'songs', 'opener', 'closer', 'setlist', 'plays', 'times', 'clip', 'wide'];
+    for (const t of tracks) expect(Object.keys(t).filter(k => !allowed.includes(k))).toEqual([]);
+  });
+  it('imports the whole collection with covers, pressings and grooves', () => {
+    expect(shelf).toHaveLength(174);
+    for (const r of shelf) {
+      expect(existsSync(`public/vinyl/covers/${r.id}.webp`), r.title).toBe(true);
+      expect(r.sides.length && r.sides.every((s: { tracks: string[] }) => s.tracks.length), r.title).toBeTruthy();
+      expect(r.pressing.colors[0]).toMatch(/^#[0-9a-f]{6}$/);
+    }
+  });
+  it('has a track for every object in the gatefold', () => {
+    for (const k of keepsakes) expect(desk.sides[0].tracks[k.track]).toBeDefined();
+  });
+});
