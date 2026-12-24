@@ -127,7 +127,7 @@ class TransferCommandValidator {
       name: 'Template Method (Implicit)',
       icon: <AiOutlineFileText className="w-12 h-12" />,
       description: 'Account base class defines the skeleton of time passage operations, with subclasses overriding specific steps like APR compounding.',
-      problem: 'All accounts accrue APR but CD accounts need quarterly compounding',
+      problem: 'All accounts accrue APR but CD accounts compound four times a month',
       solution: 'Base class provides template, subclasses override specific methods',
       example: `abstract class Account {
   // Template method - same for all accounts
@@ -140,11 +140,11 @@ class TransferCommandValidator {
 }
 
 class CertificateOfDeposit extends Account {
-  // Override to compound quarterly
+  // Override to compound four times a month
   accrueMonthlyApr(): void {
     if (this.balance > 0) {
       const monthlyRate = (this.APR / 100) / 12;
-      // Compound 4 times (quarterly)
+      // A quarter of the monthly rate, four times
       for (let i = 0; i < 4; i++) {
         this.balance += this.balance * (monthlyRate / 4);
       }

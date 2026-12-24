@@ -239,6 +239,10 @@ describe('things to find', () => {
     expect(new Set(all).size).toBe(all.length);
     expect(all.some(s => s.includes('undefined'))).toBe(false);
   });
+  it('etches the number that is printed on the sleeve', () => {
+    expect(etching(liveRecords.find(r => r.id === 'gov-ball-2026')!, 0)).toMatch(/^BG–LIVE 05–A/);
+    expect(liveRecords.map(r => r.number).sort((a, b) => a! - b!)).toEqual(liveRecords.map((_, i) => i + 1));
+  });
   it('keeps the hidden track off the tracklist but gives it an address', () => {
     expect(desk.sides.map(s => !!s.hidden)).toEqual([false, true]);
     expect(cue(bonus)).toBe('munchmatch');

@@ -88,7 +88,7 @@ export function ArchitectureDiagram() {
             <p className="text-sm text-gray-700 dark:text-gray-300 leading-relaxed">
               Polymorphic design with an abstract Account base class and specialized subclasses
               (Checking, Savings, CD) that inherit common behavior while implementing type-specific
-              features like CD's quarterly APR compounding.
+              features like the CD's four-times-a-month APR compounding.
             </p>
           </div>
         </div>

@@ -189,7 +189,7 @@ export default function Vinyl() {
   const here = address(view, crate, cueUp);
   const jump = useRef(() => {});
   jump.current = () => {
-    const id = location.hash.slice(1), to = cued(id), next = to ? 'Turntable' : id ? places[id] : 'Jacket';
+    const id = location.hash.slice(1), to = cued(id), next = to ? 'Turntable' : id ? Object.hasOwn(places, id) && places[id] : 'Jacket';
     if (!next) return;
     document.querySelector<HTMLDialogElement>('dialog[open]')?.close();
     entry.current = next;

@@ -20,7 +20,7 @@ export interface Release {
   size: 7 | 12; heart?: boolean; ink?: string; paper?: string;
   group?: 'festival' | 'venue'; years?: string; nights?: number;
   year?: number | null; label?: string; country?: string; edition?: string; discs?: number;
-  cell?: number;
+  cell?: number; number?: number;
   signed?: boolean; added?: string; plays?: number; url?: string;
 }
 export type View = 'Jacket' | 'Tracklist' | 'Gatefold' | 'Insert' | 'Crates' | 'Turntable';

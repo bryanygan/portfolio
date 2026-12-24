@@ -10,6 +10,6 @@ const lines = {
 export function etching(record: Release, side: number) {
   const { name } = record.sides[side], own = lines[record.crate], cell = record.cell ?? 0;
   // The number on the sleeve for mine, the Discogs release for the rest.
-  const matrix = record.crate === 'desk' ? 'BG–001' : record.crate === 'live' ? 'BG–LIVE ' + String(cell + 1).padStart(2, '0') : record.id;
+  const matrix = record.crate === 'desk' ? 'BG–001' : record.crate === 'live' ? 'BG–LIVE ' + String(record.number).padStart(2, '0') : record.id;
   return `${matrix}–${name} · ${own[(cell * 3 + side) % own.length]}`;
 }

@@ -25,8 +25,8 @@ export class CertificateOfDeposit extends Account {
     return this.monthsSinceCreation >= 12;
   }
 
-  // CD accounts compound the monthly rate four times (quarterly within the
-  // month). Snap to whole cents after each step to avoid float drift.
+  // CD accounts compound the monthly rate four times, a quarter of it
+  // each time. Snap to whole cents after each step to avoid float drift.
   accrueMonthlyApr(): void {
     if (this.balance > 0) {
       const monthlyRate = (this.APR / 100) / 12;

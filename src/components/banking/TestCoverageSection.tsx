@@ -1,6 +1,15 @@
 import React from 'react';
 
-export function TestCoverageSection() {
+const colors = [
+  ['text-green-600 dark:text-green-400', 'bg-green-500'],
+  ['text-blue-600 dark:text-blue-400', 'bg-blue-500'],
+  ['text-purple-600 dark:text-purple-400', 'bg-purple-500'],
+  ['text-orange-600 dark:text-orange-400', 'bg-orange-500'],
+];
+
+interface Props { tests: { total: number; files: number; groups: { name: string; tests: number }[] } }
+
+export function TestCoverageSection({ tests }: Props) {
   return (
     <div className="bg-white dark:bg-gray-800 rounded-xl p-8 shadow-lg">
       <div className="mb-8">
@@ -13,13 +22,13 @@ export function TestCoverageSection() {
       {/* Stats Grid */}
       <div className="grid md:grid-cols-4 gap-4 mb-8">
         <div className="bg-gradient-to-br from-green-50 to-emerald-50 dark:from-green-900/20 dark:to-emerald-900/20 border border-green-200 dark:border-green-800 rounded-lg p-6 text-center">
-          <div className="text-4xl font-bold text-green-600 dark:text-green-400 mb-2">151</div>
+          <div className="text-4xl font-bold text-green-600 dark:text-green-400 mb-2">{tests.total}</div>
           <div className="text-sm font-semibold text-gray-700 dark:text-gray-300">Total Tests</div>
           <div className="text-xs text-gray-500 dark:text-gray-400 mt-1">All Passing ✓</div>
         </div>
 
         <div className="bg-gradient-to-br from-blue-50 to-cyan-50 dark:from-blue-900/20 dark:to-cyan-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-6 text-center">
-          <div className="text-4xl font-bold text-blue-600 dark:text-blue-400 mb-2">8</div>
+          <div className="text-4xl font-bold text-blue-600 dark:text-blue-400 mb-2">{tests.files}</div>
           <div className="text-sm font-semibold text-gray-700 dark:text-gray-300">Test Suites</div>
           <div className="text-xs text-gray-500 dark:text-gray-400 mt-1">Comprehensive Coverage</div>
         </div>
@@ -41,45 +50,17 @@ export function TestCoverageSection() {
       <div className="mb-8 bg-gray-50 dark:bg-gray-900/50 rounded-lg p-6">
         <h3 className="font-bold text-xl text-gray-900 dark:text-white mb-4">Test Suite Breakdown</h3>
         <div className="grid md:grid-cols-2 gap-4">
-          <div className="space-y-3">
-            <div className="flex justify-between items-center">
-              <span className="text-sm text-gray-700 dark:text-gray-300">Core Banking Logic</span>
-              <span className="font-mono text-sm font-bold text-green-600 dark:text-green-400">112 of 151 tests</span>
+          {tests.groups.map(({ name, tests: n }, i) => (
+            <div key={name} className="space-y-3">
+              <div className="flex justify-between items-center">
+                <span className="text-sm text-gray-700 dark:text-gray-300">{name}</span>
+                <span className={`font-mono text-sm font-bold ${colors[i][0]}`}>{n} of {tests.total} tests</span>
+              </div>
+              <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                <div className={`${colors[i][1]} h-2 rounded-full`} style={{ width: `${n / tests.total * 100}%` }}></div>
+              </div>
             </div>
-            <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
-              <div className="bg-green-500 h-2 rounded-full" style={{ width: '74%' }}></div>
-            </div>
-          </div>
-
-          <div className="space-y-3">
-            <div className="flex justify-between items-center">
-              <span className="text-sm text-gray-700 dark:text-gray-300">Integration Tests</span>
-              <span className="font-mono text-sm font-bold text-blue-600 dark:text-blue-400">25 of 151 tests</span>
-            </div>
-            <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
-              <div className="bg-blue-500 h-2 rounded-full" style={{ width: '17%' }}></div>
-            </div>
-          </div>
-
-          <div className="space-y-3">
-            <div className="flex justify-between items-center">
-              <span className="text-sm text-gray-700 dark:text-gray-300">Hook Logic Tests</span>
-              <span className="font-mono text-sm font-bold text-purple-600 dark:text-purple-400">9 of 151 tests</span>
-            </div>
-            <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
-              <div className="bg-purple-500 h-2 rounded-full" style={{ width: '6%' }}></div>
-            </div>
-          </div>
-
-          <div className="space-y-3">
-            <div className="flex justify-between items-center">
-              <span className="text-sm text-gray-700 dark:text-gray-300">Reactivity Tests</span>
-              <span className="font-mono text-sm font-bold text-orange-600 dark:text-orange-400">5 of 151 tests</span>
-            </div>
-            <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
-              <div className="bg-orange-500 h-2 rounded-full" style={{ width: '3%' }}></div>
-            </div>
-          </div>
+          ))}
         </div>
       </div>
 
@@ -131,20 +112,20 @@ export function TestCoverageSection() {
 
   const output = mc.start(commands);
 
-  // Expected: 50 - 25 = 25.00
-  expect(output[0]).toMatch(/Checking 12345678 25\\.00/);
+  // Expected: 50 - 25 = 25.00, then a month of 1% APR
+  expect(output[0]).toMatch(/Checking 12345678 25\\.02/);
 });`}</code>
           </pre>
         </div>
 
         {/* Test Case 3: CD Compounding */}
         <div className="border-l-4 border-purple-500 pl-4">
-          <h4 className="font-semibold text-lg text-gray-900 dark:text-white mb-2">CD Quarterly Compounding</h4>
+          <h4 className="font-semibold text-lg text-gray-900 dark:text-white mb-2">CD Compounding</h4>
           <p className="text-sm text-gray-600 dark:text-gray-400 mb-3">
-            Validates that Certificate of Deposit accounts compound interest quarterly instead of monthly
+            Validates that Certificate of Deposit accounts compound interest four times a month instead of once
           </p>
           <pre className="bg-gray-900 dark:bg-gray-950 p-4 rounded-lg overflow-x-auto text-sm">
-            <code className="text-emerald-400 font-mono">{`it('applies quarterly compounding for CD accounts', () => {
+            <code className="text-emerald-400 font-mono">{`it('compounds CD accounts four times a month', () => {
   const bank = new Bank();
   const mc = new MasterControl(bank);
 
@@ -155,9 +136,8 @@ export function TestCoverageSection() {
 
   const output = mc.start(commands);
 
-  // CD compounds 4 times in a month
-  const expected = 10000 * Math.pow(1 + 0.04/12/4, 4);
-  expect(output[0]).toMatch(/Cd 12345678 10033\\.36/);
+  // Expected: 10000 * (1 + 0.04/12/4)^4, rounded to the cent each time
+  expect(output[0]).toMatch(/Cd 12345678 10033\\.37/);
 });`}</code>
           </pre>
         </div>

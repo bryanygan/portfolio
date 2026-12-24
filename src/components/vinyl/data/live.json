@@ -1,6 +1,7 @@
 [
  {
   "id": "gov-ball-2026",
+  "number": 5,
   "group": "festival",
   "title": "Gov Ball 2026",
   "years": "2026",
@@ -526,6 +527,7 @@
  },
  {
   "id": "project-glow-2026",
+  "number": 4,
   "group": "festival",
   "title": "Project GLOW 2026",
   "years": "2026",
@@ -738,6 +740,7 @@
  },
  {
   "id": "breakaway-2025",
+  "number": 3,
   "group": "festival",
   "title": "Breakaway 2025",
   "years": "2025",
@@ -854,6 +857,7 @@
  },
  {
   "id": "gov-ball-2024",
+  "number": 2,
   "group": "festival",
   "title": "Gov Ball 2024",
   "years": "2024",
@@ -1204,6 +1208,7 @@
  },
  {
   "id": "gov-ball-2023",
+  "number": 1,
   "group": "festival",
   "title": "Gov Ball 2023",
   "years": "2023",
@@ -1564,6 +1569,7 @@
  },
  {
   "id": "franklin",
+  "number": 6,
   "group": "venue",
   "title": "Franklin Music Hall",
   "years": "2023–25",
@@ -1833,6 +1839,7 @@
  },
  {
   "id": "fillmore",
+  "number": 7,
   "group": "venue",
   "title": "The Fillmore",
   "years": "2023–26",
@@ -2133,6 +2140,7 @@
  },
  {
   "id": "union-transfer",
+  "number": 8,
   "group": "venue",
   "title": "Union Transfer",
   "years": "2025–26",
@@ -2319,6 +2327,7 @@
  },
  {
   "id": "tla",
+  "number": 9,
   "group": "venue",
   "title": "Theatre of Living Arts",
   "years": "2024–26",
@@ -2532,6 +2541,7 @@
  },
  {
   "id": "clubs",
+  "number": 10,
   "group": "venue",
   "title": "Clubs & Theaters",
   "years": "2023–26",
@@ -2685,6 +2695,7 @@
  },
  {
   "id": "arenas",
+  "number": 11,
   "group": "venue",
   "title": "Arenas & Stadiums",
   "years": "2023–26",

@@ -21,7 +21,6 @@ const botProjects: BotProject[] = [
     image: '/assets/images/projects/combinedbot.webp',
     tags: ['Python', 'discord.py', 'SQLite'],
     liveUrl: 'https://discord.com/oauth2/authorize?client_id=1378859639789322240',
-    repoUrl: 'https://github.com/bryanygan/zreatsbot',
     demoUrl: '/bot-simulator'
   },
   {
@@ -48,7 +47,7 @@ const botProjects: BotProject[] = [
   title="Discord Bots | Bryan Gan"
   description="Explore my Discord bot projects: Order Command Bot for food delivery automation, Promo Scraper for Gmail integration, and Point Tracker for community engagement. Built with Python, Node.js, and modern automation tools."
 >
-  <Section id="bots" title="Discord Bots" subtitle="Bots and automation projects for Discord. Developed using AI tools to provide efficient solutions for my community.">
+  <Section page id="bots" title="Discord Bots" subtitle="Bots and automation projects for Discord. Developed using AI tools to provide efficient solutions for my community.">
     <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
       {
         botProjects.map((project) => (
@@ -57,7 +56,7 @@ const botProjects: BotProject[] = [
               <img src={project.image} alt="" class="w-full h-full object-cover" loading="lazy" aria-hidden="true" />
             </div>
             <div class="p-6 flex-grow flex flex-col">
-              <h3 class="text-xl font-bold mb-2">{project.title}</h3>
+              <h2 class="text-xl font-bold mb-2">{project.title}</h2>
               <p class="text-gray-600 dark:text-gray-300 text-sm mb-4">{project.description}</p>
               
               <div class="mt-auto">
