@@ -14,7 +14,9 @@
     "test": "vitest",
     "test:run": "vitest --run",
     "test:ui": "vitest --ui",
-    "typecheck": "astro check"
+    "typecheck": "astro check",
+    "match": "node scripts/vinyl/match.mjs",
+    "upload": "node scripts/vinyl/upload.mjs"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^12.5.4",
@@ -25,12 +27,14 @@
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "react-icons": "^5.5.0",
-    "tailwindcss": "^3.4.17"
+    "tailwindcss": "^3.4.17",
+    "three": "^0.188.0"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.8",
     "@types/react": "^19.2.2",
     "@types/react-dom": "^19.2.1",
+    "@types/three": "^0.188.0",
     "@vitest/ui": "^3.2.4",
     "autoprefixer": "^10.4.21",
     "postcss": "^8.5.3",

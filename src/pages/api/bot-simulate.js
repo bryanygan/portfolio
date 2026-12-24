@@ -1,8 +1,8 @@
 // ===== RATE LIMITING CONFIGURATION =====
 const RATE_LIMIT_WINDOW_MS = 60 * 1000; // 1 minute
-const RATE_LIMIT_MAX_REQUESTS = 5; // General requests per window
+const RATE_LIMIT_MAX_REQUESTS = 30; // General requests per window
 const RATE_LIMIT_BULK_WINDOW_MS = 5 * 60 * 1000; // 5 minutes for bulk operations
-const RATE_LIMIT_MAX_BULK_OPERATIONS = 3; // Max bulk operations per 5 min
+const RATE_LIMIT_MAX_BULK_OPERATIONS = 10; // Max bulk operations per 5 min
 
 // Per-operation limits
 const OPERATION_LIMITS = {
@@ -203,7 +203,7 @@ export async function POST({ request, clientAddress }) {
       return jsonResponse(400, { response: '❌ Invalid request payload' });
     }
 
-    const { command, params: rawParams, pools: rawPools, userId: rawUserId } = payload;
+    const { command, params: rawParams, pools: rawPools, demoAdmin } = payload;
 
     if (typeof command !== 'string' || command.length === 0 || command.length > MAX_COMMAND_LENGTH) {
       return jsonResponse(400, { response: '❌ Invalid or missing command' });
@@ -212,6 +212,12 @@ export async function POST({ request, clientAddress }) {
     const params = rawParams === undefined ? {} : rawParams;
     if (!isPlainObject(params)) {
       return jsonResponse(400, { response: '❌ Invalid params' });
+    }
+    for (const [key, value] of Object.entries(params)) {
+      if (typeof value === 'number') params[key] = String(value);
+      else if (key !== 'file' && value != null && typeof value === 'object') {
+        return jsonResponse(400, { response: `❌ Invalid value for ${key}` });
+      }
     }
 
     if (params.file !== undefined) {
@@ -228,12 +234,9 @@ export async function POST({ request, clientAddress }) {
       }
     }
 
-    const pools = rawPools === undefined || isPlainObject(rawPools) ? rawPools : undefined;
-    // Only accept userId when it's a short string of safe characters; otherwise
-    // drop it (downstream auth checks require an exact match).
-    const userId = typeof rawUserId === 'string' && rawUserId.length <= 64 && /^[A-Za-z0-9_-]*$/.test(rawUserId)
-      ? rawUserId
-      : undefined;
+    const pools = cleanPools(rawPools);
+    // Everything here is made up, so anyone can try the admin commands.
+    const userId = demoAdmin === true ? CONFIG.AUTHORIZED_USER_ID : undefined;
 
     // Apply general rate limiting keyed on client address.
     const rateLimit = isRateLimited(identifier);
@@ -406,6 +409,21 @@ export async function POST({ request, clientAddress }) {
 }
 
 // Helper functions
+// Pools come from the page, so keep only the lists of text they should be.
+function cleanPools(pools) {
+  if (!isPlainObject(pools)) return undefined;
+  const strings = list => Array.isArray(list) ? list.filter(item => typeof item === 'string') : [];
+  const emails = isPlainObject(pools.emails) ? pools.emails : { main: pools.emails };
+  return {
+    cards: strings(pools.cards),
+    emails: {
+      main: strings(emails.main),
+      pump_20off25: strings(emails.pump_20off25),
+      pump_25off: strings(emails.pump_25off)
+    }
+  };
+}
+
 function normalizeEmailPools(pools) {
   // Ensure pools structure exists
   if (!pools) {

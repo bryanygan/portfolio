@@ -25,7 +25,7 @@ islands, and **Tailwind CSS**. Deployed on **Cloudflare Workers** via
 
 ## Tech Stack
 
-- Astro 5 (`output: 'server'`), `@astrojs/cloudflare` adapter
+- Astro 5 (`output: 'static'`; only the bot API runs on request), `@astrojs/cloudflare` adapter
 - React 19 islands for the two simulators
 - TypeScript (strict)
 - Tailwind CSS 3 + `@astrojs/tailwind`
