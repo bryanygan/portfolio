@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { art } from './art';
 import { Clip } from './Clip';
 import { LuChevronLeft, LuChevronRight, LuPause, LuPlay, LuX } from 'react-icons/lu';
 
@@ -35,9 +36,9 @@ export function Gallery({ strip }: { strip?: boolean }) {
 
   return (
     <>
-      {strip ? <div className="roll">{prints.map(([id, title], i) => <button key={id} onClick={() => show(i)} aria-label={'Open photo, ' + title}><img src={'/vinyl/photos/' + id + '.webp'} alt="" loading="lazy" width="96" height="96" /></button>)}</div>
+      {strip ? <div className="roll">{prints.map(([id, title], i) => <button key={id} onClick={() => show(i)} aria-label={'Open photo, ' + title}><img src={art('/vinyl/photos/' + id + '.webp')} alt="" loading="lazy" width="96" height="96" /></button>)}</div>
         : <button className="snapshots" onClick={() => show(0)} aria-label="Open photo album">
-          <img src="/vinyl/photos/1255.webp" alt="" loading="lazy" />
+          <img src={art('/vinyl/photos/1255.webp')} alt="" loading="lazy" />
           <span>Camera roll ↗</span>
         </button>}
       <dialog ref={viewer} className="photo-viewer" aria-label="Camera roll"
@@ -55,8 +56,8 @@ export function Gallery({ strip }: { strip?: boolean }) {
             </div>
             <div className="photo">
               {live && motion && !failed ?
-                <Clip key={id} src={'/vinyl/photos/' + id + '.mp4'} poster={'/vinyl/photos/' + id + '.webp'} label={title} onError={() => setFailed(true)} />
-                : <img src={'/vinyl/photos/' + id + '.webp'} alt={title} />}
+                <Clip key={id} src={art('/vinyl/photos/' + id + '.mp4')} poster={art('/vinyl/photos/' + id + '.webp')} label={title} onError={() => setFailed(true)} />
+                : <img src={art('/vinyl/photos/' + id + '.webp')} alt={title} />}
               {live && !failed && <button onClick={() => setMotion(!motion)}>
                 {motion ? <LuPause /> : <LuPlay />} Live Photo
               </button>}

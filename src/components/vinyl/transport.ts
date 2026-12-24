@@ -18,6 +18,9 @@ export type Action = { type: 'play'; to: Ref } | { type: 'toggle' } | { type: 'a
 export const durations: Partial<Record<Phase, number>> = {
   loading: 2600, aiming: 750, lowering: 520, lifting: 420, parking: 650, flipping: 1250, unloading: 1900,
 };
+// How long the last track goes round at its own speed before the needle
+// reaches the locked groove.
+export const RUNOUT = 180e3;
 export const idle: Deck = { phase: 'empty', record: null, side: 0, track: 0, want: null };
 
 // After the arm is clear: go straight to a groove, or park and swap the disc.

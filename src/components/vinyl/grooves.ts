@@ -12,6 +12,11 @@ export function grooveRadius(index: number, count: number, size: 7 | 12 = 12) {
   return (outer - (outer - inner) * index / count) * scaleOf(size);
 }
 
+// The locked groove at the end of a side.
+export const lockedRadius = (size: 7 | 12 = 12) => .585 * scaleOf(size);
+// Inside this is the label.
+export const labelRadius = (size: 7 | 12 = 12) => .5 * scaleOf(size);
+
 export function nearestGroove(radius: number, count: number, size: 7 | 12 = 12) {
   const index = Math.floor((outer - radius / scaleOf(size)) * count / (outer - inner));
   return Math.max(0, Math.min(count - 1, index));

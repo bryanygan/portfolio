@@ -1,3 +1,4 @@
+import { art } from './art';
 import live from './data/live.json';
 import type { LiveTrack, Pressing, Ref, Release } from './types';
 
@@ -16,7 +17,7 @@ export const analytics = [
 
 export const desk: Release = {
   id: 'desk', crate: 'desk', title: 'Off the Clock', artist: 'Bryan Gan', year: 2026, size: 12,
-  cover: '/vinyl/cover.webp', edge: '#2f3f9f', ink: '#1b2c86', paper: '#ffedc9',
+  cover: art('/vinyl/cover.webp'), edge: '#2f3f9f', ink: '#1b2c86', paper: '#ffedc9',
   // The sun and the sky off the cover.
   pressing: { kind: 'burst', colors: ['#1f37bd', '#ff6a30', '#15206f'], opacity: 1, name: 'Cobalt with sunset burst' },
   sides: [{
@@ -38,14 +39,19 @@ export const desk: Release = {
         url: 'https://events.bryangan.com/', link: 'Explore Event Tracker',
       },
     ],
+  }, {
+    name: 'B', hidden: true,
+    tracks: [{
+      title: 'MunchMatch',
+      story: 'Can’t agree on dinner? Swipe on dishes until it learns your taste, then let it pick a top three. It began as a prototype with three teammates, and I rebuilt it on my own as a mobile app.',
+      url: 'https://munchmatch.bryangan.com', link: 'Try the prototype',
+    }],
   }],
 };
 
-// Sleeves are cached for a year, so a new night needs a new address.
-const pressing = [...JSON.stringify(live.map(r => [r.id, r.years, r.sides.map(s => s.tracks.length)]))].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 7).toString(36);
-export const liveSheet = '/vinyl/live/covers.webp?v=' + pressing;
+export const liveSheet = art('/vinyl/live/covers.webp');
 export const liveRecords: Release[] = live.map((r, cell) => ({
-  ...r, cell, crate: 'live', group: r.group as Release['group'], artist: r.group === 'festival' ? 'Festival' : 'Venue', cover: `/vinyl/live/${r.id}.webp?v=${pressing}`, edge: r.ink, size: 12,
+  ...r, cell, crate: 'live', group: r.group as Release['group'], artist: r.group === 'festival' ? 'Festival' : 'Venue', cover: art(`/vinyl/live/${r.id}.webp`), edge: r.ink, size: 12,
   pressing: r.pressing as Pressing,
   sides: r.sides as { name: string; tracks: LiveTrack[] }[],
 }));
@@ -77,14 +83,14 @@ export function cue({ record, side, track }: Ref) {
   const t = record.sides[side].tracks[track];
   return record.crate === 'shelf' ? '' : slug(t.title) + ('date' in t ? '-' + t.date.slice(2).replace(/-/g, '') : '');
 }
-export const cued = (id: string): Ref | undefined => id ? [...desk.sides[0].tracks.map((_, i) => at(desk, 0, i)), ...sets.map(s => s.ref)].find(r => cue(r) === id) : undefined;
+export const cued = (id: string): Ref | undefined => id ? [...desk.sides.flatMap((s, side) => s.tracks.map((_, i) => at(desk, side, i))), ...sets.map(s => s.ref)].find(r => cue(r) === id) : undefined;
 
 export async function loadShelf(): Promise<Release[]> {
-  const res = await fetch('/vinyl/collection.json');
+  const res = await fetch(art('/vinyl/collection.json'));
   if (!res.ok) throw new Error('Collection ' + res.status);
   const rows = await res.json() as (Omit<Release, 'sides' | 'crate' | 'cover'> & { sides: { name: string; tracks: string[] }[] })[];
   return rows.map((r, cell) => ({
-    ...r, cell, crate: 'shelf', cover: `/vinyl/covers/${r.id}.webp`,
+    ...r, cell, crate: 'shelf', cover: art(`/vinyl/covers/${r.id}.webp`),
     sides: r.sides.map(s => ({ name: s.name, tracks: s.tracks.map(title => ({ title })) })),
   }));
 }
@@ -92,6 +98,7 @@ export async function loadShelf(): Promise<Release[]> {
 export const at = (record: Release, side = 0, track = 0): Ref => ({ record, side, track });
 
 // Raw scrobble counts from the Aug 2020 to Dec 2026 export.
+export const scrobbles = 116575;
 export const rotation = [['Artist', 'Playboi Carti', '5,103'], ['Album', 'Donda', '1,597'], ['Track', 'Location', '330']];
 
 // Kept in step with src/components/sections/Experience.astro on the main site.
@@ -102,6 +109,8 @@ export const credits = [
   ['2024', 'Advantage Solutions', 'Amazon Fresh Brand Ambassador'],
 ];
 
+// The hidden track, in the takeout box.
+export const bonus = at(desk, 1);
 export const keepsakes = [
   { name: 'Headphones', x: 23, y: 30, track: 1 },
   { name: 'Ticket stub', x: 16, y: 82, track: 2 },

@@ -9,13 +9,16 @@ interface Props {
 	description?: string;
 	canonicalUrl?: string;
 	ogImage?: string;
+	noindex?: boolean;
 }
 
 const {
 	title,
 	description = 'Front-end Developer Portfolio',
-	canonicalUrl = Astro.url.pathname,
-	ogImage
+	// /bots.html and /bots/ are both /bots.
+	canonicalUrl = Astro.url.pathname.replace(/(?:\/index)?\.html$|\/$/, '') || '/',
+	ogImage,
+	noindex = false
 } = Astro.props;
 
 // Construct the full canonical URL
@@ -47,7 +50,7 @@ const fullCanonicalUrl = `${siteUrl}${canonicalUrl}`;
 
 		<!-- SEO Tags -->
 		<link rel="canonical" href={fullCanonicalUrl} />
-		<meta name="robots" content="index, follow" />
+		<meta name="robots" content={noindex ? 'noindex' : 'index, follow'} />
 
 		<!-- Hreflang Tags -->
 		<link rel="alternate" hreflang="en-US" href={fullCanonicalUrl} />

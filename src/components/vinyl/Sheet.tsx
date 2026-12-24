@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { LuArrowUpRight, LuPlay } from 'react-icons/lu';
-import { analytics, artistCount, at, credits, desk, keepsakes, liveRecords, mostSeen, nights, profile, rotation } from './catalog';
+import { analytics, artistCount, at, bonus, credits, desk, keepsakes, liveRecords, mostSeen, nights, profile, rotation, scrobbles } from './catalog';
 import { Gallery } from './Gallery';
 import { Swatch } from './Player';
 import type { Ref, View } from './types';
@@ -32,9 +32,9 @@ export function Grip() {
     onClick={() => { if (!swiped.current) setTall(!tall); swiped.current = false; }} />;
 }
 
-interface Props { view: View; flipped: boolean; flip: (on: boolean) => void; play: (to: Ref) => void; go: (view: View) => void; shelf: () => void }
+interface Props { view: View; flipped: boolean; flip: (on: boolean) => void; play: (to: Ref) => void; go: (view: View) => void; shelf: () => void; scan: () => void }
 
-export function Sheet({ view, flipped, flip, play, go, shelf }: Props) {
+export function Sheet({ view, flipped, flip, play, go, shelf, scan }: Props) {
   const wrap = (label: string, body: ReactNode) => <section className="panel sheet" aria-label={label} key={view}><Grip />{body}</section>;
   if (view === 'Tracklist') return wrap('Tracklist', <>
     <h3>The projects</h3>
@@ -48,10 +48,12 @@ export function Sheet({ view, flipped, flip, play, go, shelf }: Props) {
       <li><button onClick={shelf}><b>My record collection</b></button></li>
       <li><button onClick={() => go('Insert')}><b>Credits and work history</b></button></li>
     </ul>
+    <button className="barcode" aria-label="Scan the barcode" onClick={scan} />
   </>);
   if (view === 'Gatefold') return wrap('Inside the gatefold', <>
     <h3>Pick something up</h3>
-    <ul>{keepsakes.map(k => <li key={k.name}><button onClick={() => play(at(desk, 0, k.track))}><b>{k.name}</b><span>Plays {desk.sides[0].tracks[k.track].title}</span></button></li>)}</ul>
+    <ul>{keepsakes.map(k => <li key={k.name}><button onClick={() => play(at(desk, 0, k.track))}><b>{k.name}</b><span>Plays {desk.sides[0].tracks[k.track].title}</span></button></li>)}
+      <li><button onClick={() => play(bonus)}><b>Takeout box</b><span>Still warm</span></button></li></ul>
     <h3>Camera roll</h3>
     <Gallery strip />
   </>);
@@ -61,7 +63,7 @@ export function Sheet({ view, flipped, flip, play, go, shelf }: Props) {
       <button aria-pressed={flipped} onClick={() => flip(true)}>In rotation</button>
     </div>
     {flipped ? <>
-      <p><b className="big">116,575</b> plays on Last.fm since August 2020</p>
+      <p><b className="big">{scrobbles.toLocaleString('en-US')}</b> plays on Last.fm since August 2020</p>
       <dl>{rotation.map(([kind, name, count]) => <div key={kind}><dt>Top {kind.toLowerCase()}</dt><dd><b>{name}</b>{count} plays</dd></div>)}</dl>
       <h3>Seen live since 2023</h3>
       <ul className="stats">{[[nights, 'nights'], [artistCount, 'artists'], [mostSeen[0][1] + '×', mostSeen.map(([name]) => name).slice(0, 2).join(', ')]].map(([value, label]) => <li key={label}><b>{value}</b>{label}</li>)}</ul>

@@ -48,14 +48,26 @@ export function createSound() {
     voice?.gain.setTargetAtTime(Math.min(1, rate * 4), now, .02);
   }
 
-  function start(song: number | null) {
+  // One turn of the locked groove: the surface, and the thump where it closes.
+  function closed(turn: number) {
+    const loop = context.createBuffer(1, Math.round(context.sampleRate * turn), context.sampleRate), out = loop.getChannelData(0);
+    for (let i = 0; i < out.length; i++) out[i] = samples[i % samples.length] * .5;
+    for (let i = 0; i < context.sampleRate * .14; i++) {
+      const t = i / context.sampleRate;
+      out[i] += Math.sin(t * Math.PI * 2 * 62) * Math.exp(-t * 34) * .5 + (Math.random() - .5) * Math.exp(-t * 700) * .35;
+    }
+    return loop;
+  }
+
+  // `locked` is the length of a turn, once the music has run out.
+  function start(song: number | null, locked?: number) {
     stop();
     void context.resume();
     const output = context.createGain();
     output.connect(bus);
     voice = output;
     crackle = context.createBufferSource();
-    crackle.buffer = surface;
+    crackle.buffer = locked ? closed(locked) : surface;
     crackle.loop = true;
     crackle.connect(output);
     crackle.start();

@@ -1,16 +1,19 @@
-import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
+import { useEffect, useMemo, useReducer, useRef, useState, type CSSProperties } from 'react';
 import {
   LuArchive, LuArrowUpRight, LuBookOpen, LuDisc3, LuFileText, LuListMusic, LuPlus, LuSquare, LuVolume2, LuVolumeX,
 } from 'react-icons/lu';
-import { analytics, artistCount, at, credits, cue, cued, desk, keepsakes, liveRecords, loadShelf, mostSeen, nights, profile, rotation } from './catalog';
+import { analytics, artistCount, at, bonus, credits, cue, cued, desk, keepsakes, liveRecords, loadShelf, mostSeen, nights, profile, rotation, scrobbles } from './catalog';
+import { art } from './art';
 import { Crates, sorts, type Sort } from './Crates';
+import { etching } from './etching';
 import { Gallery } from './Gallery';
 import { ownedBy, Player, Swatch } from './Player';
+import { Receipt } from './Receipt';
 import { Sheet, useCompact } from './Sheet';
 import { createSound } from './sound';
 import type { Stage, StageEvent } from './stage';
-import { cut, pace, type Motor } from './motor';
-import { durations, idle, transport } from './transport';
+import { cut, pace, turn, type Motor } from './motor';
+import { durations, idle, RUNOUT, transport } from './transport';
 import type { Ref, Release, View } from './types';
 
 // Start on the 3D code while the page is still waking up.
@@ -33,7 +36,7 @@ export default function Vinyl() {
   const [crate, setCrate] = useState<'live' | 'shelf'>('live');
   const [index, setIndex] = useState({ live: 0, shelf: 0 });
   const [pulled, setPulled] = useState(false);
-  const [sort, setSort] = useState<Sort>('artist');
+  const [sort, setSort] = useState<Sort>('added');
   const [raw, setRaw] = useState<Release[]>([]);
   const [failed, setFailed] = useState(false);
   const [hover, setHover] = useState<number | null>(null);
@@ -46,6 +49,7 @@ export default function Vinyl() {
   const [flicked, setFlicked] = useState(false);
   const [handled, setHandled] = useState(false);
   const [restarts, setRestarts] = useState(0);
+  const [locked, setLocked] = useState(false), [etched, setEtched] = useState(false), [receipt, setReceipt] = useState(false);
   const compact = useCompact();
   const canvas = useRef<HTMLCanvasElement>(null), stage = useRef<Stage | null>(null);
   const pages = useRef<Partial<Record<'back' | 'inside' | 'leaf' | 'credits' | 'rotation', HTMLDivElement | null>>>({});
@@ -71,6 +75,7 @@ export default function Vinyl() {
   function play(to: Ref) {
     // A new record starts at its own speed. The fader stays where it was left.
     setMotor(m => ({ ...m, on: true, rpm: to.record.id === (deck.want?.record ?? deck.record)?.id ? m.rpm : cut(to.record) }));
+    setLocked(false);
     dispatch({ type: 'play', to });
     show('Turntable');
   }
@@ -109,6 +114,7 @@ export default function Vinyl() {
       case 'power': return setMotor(m => ({ ...m, on: !m.on }));
       case 'rpm': return setMotor(m => ({ ...m, on: true, rpm: e.rpm }));
       case 'tempo': return setMotor(m => ({ ...m, tempo: e.tempo }));
+      case 'etching': return setEtched(true);
       case 'again': return setRestarts(n => n + 1);
       case 'handled': return setHandled(true);
       case 'flip': return setFlipped(e.on);
@@ -119,7 +125,7 @@ export default function Vinyl() {
       case 'cue': return deck.record && play(at(deck.record, deck.side, e.track));
     }
   };
-  const state = { view, open, flipped, crate, index: index[crate], pulled: inHand, live: liveRecords, shelf, desk, deck, motor };
+  const state = { view, open, flipped, crate, index: index[crate], pulled: inHand, live: liveRecords, shelf, desk, deck, motor, locked, etched };
   const latest = useRef(state);
   latest.current = state;
   useEffect(() => { stage.current?.set(latest.current); });
@@ -164,6 +170,16 @@ export default function Vinyl() {
     // Asking for another track part-way through a phase must not start it over.
   }, [deck.phase, deck.record, deck.side, deck.track, mode, room.deck, restarts]);
 
+  // The last track doesn't go on for ever: the needle ends up in the locked groove.
+  const last = !!deck.record && deck.track === deck.record.sides[deck.side].tracks.length - 1, rate = pace(motor, deck.record);
+  useEffect(() => { setLocked(false); }, [deck.phase, deck.record, deck.side, deck.track]);
+  useEffect(() => { setEtched(false); }, [deck.record, deck.side]);
+  useEffect(() => {
+    if (deck.phase !== 'playing' || !last || !rate || locked) return;
+    const timer = window.setTimeout(() => setLocked(true), RUNOUT / rate);
+    return () => window.clearTimeout(timer);
+  }, [deck, last, rate, locked]);
+
   // The address follows the needle, and opening one drops the needle there.
   const jump = useRef(() => {});
   jump.current = () => { const to = cued(location.hash.slice(1)); if (to) play(to); };
@@ -182,8 +198,9 @@ export default function Vinyl() {
   useEffect(() => () => audio.current?.close(), []);
   useEffect(() => {
     if (!sound || deck.phase !== 'playing') return audio.current?.stop();
-    audio.current?.start(deck.record!.crate === 'desk' ? deck.track : null);
-  }, [sound, deck.phase, deck.record, deck.track]);
+    if (locked) audio.current?.start(null, turn(deck.record));
+    else audio.current?.start(deck.record!.crate === 'desk' ? deck.side * 3 + deck.track : null);
+  }, [sound, locked, deck.phase, deck.record, deck.side, deck.track]);
   useEffect(() => audio.current?.setRate(pace(motor, deck.record)), [sound, motor, deck.record]);
 
   function keys(e: KeyboardEvent) {
@@ -206,7 +223,7 @@ export default function Vinyl() {
   const coming = mode === '3d' && ((view === 'Crates' && !room.crates) || (view === 'Turntable' && !room.deck));
   const spare = view === 'Turntable' ? deck.want?.record ?? deck.record : view === 'Crates' ? list[index[crate]] : desk;
   return (
-    <div className="pressing" data-view={view} data-mode={mode} data-pulled={inHand} data-ready={mode === 'flat' || (room.crates && room.deck)}>
+    <div className="pressing" style={{ '--inside': `url(${art('/vinyl/inside.webp')})` } as CSSProperties} data-view={view} data-mode={mode} data-pulled={inHand} data-ready={mode === 'flat' || (room.crates && room.deck)}>
       <canvas ref={canvas} className="stage" aria-hidden="true" />
       <p className="tip" aria-hidden="true" />
       <header>
@@ -222,7 +239,7 @@ export default function Vinyl() {
       <main ref={main} tabIndex={-1} aria-label={view}>
         <div className="free">
           {waking && <div className="loader">
-            <picture><source media="(max-width: 860px), (max-height: 520px)" srcSet="/vinyl/cover-small.webp" /><img src="/vinyl/cover.webp" alt="" crossOrigin="anonymous" /></picture>
+            <picture><source media="(max-width: 860px), (max-height: 520px)" srcSet={art('/vinyl/cover-small.webp')} /><img src={desk.cover} alt="" crossOrigin="anonymous" /></picture>
             <Bar value={progress} label="Taking it out of the sleeve" />
           </div>}
           {coming && <div className="loader"><Bar value={room.value} label={view === 'Crates' ? 'Carrying the crates over' : 'Setting up the turntable'} /></div>}
@@ -249,7 +266,7 @@ export default function Vinyl() {
                 </div>)}
               </section>
             </div>
-            <div className="print-line"><span>Philadelphia, PA</span><span className="barcode" /></div>
+            <div className="print-line"><span>Philadelphia, PA</span><button className="barcode" aria-label="Scan the barcode" onClick={() => setReceipt(true)} /></div>
           </div>
           {/* Each half of the gatefold carries its own, so they swing with it. */}
           {(['leaf', 'inside'] as const).map((name, half) => (
@@ -258,7 +275,7 @@ export default function Vinyl() {
                 <button key={k.name} style={{ left: k.x * 2 - 100 * half + '%', top: k.y + '%' }} onClick={() => play(at(desk, 0, k.track))}
                   aria-label={`${k.name}, plays ${desk.sides[0].tracks[k.track].title}`}><LuPlus /><span>{desk.sides[0].tracks[k.track].title}</span></button>
               ))}
-              {half === 1 && <Gallery />}
+              {half === 1 && <><button className="takeout" aria-label="Takeout box, plays a hidden track" onClick={() => play(bonus)} /><Gallery /></>}
             </div>
           ))}
           <div className="page credits" ref={el => { pages.current.credits = el; }} data-off={view !== 'Insert' || flipped} inert={compact || view !== 'Insert' || flipped}>
@@ -274,7 +291,7 @@ export default function Vinyl() {
           </div>
           <div className="page rotation" ref={el => { pages.current.rotation = el; }} data-off={view !== 'Insert' || !flipped} inert={compact || view !== 'Insert' || !flipped}>
             <h2>In rotation</h2>
-            <p className="total"><b>116,575</b> plays on Last.fm since August 2020</p>
+            <p className="total"><b>{scrobbles.toLocaleString('en-US')}</b> plays on Last.fm since August 2020</p>
             <dl>{rotation.map(([kind, name, count]) => <div key={kind}><dt>Top {kind.toLowerCase()}</dt><dd><b>{name}</b>{count} plays</dd></div>)}</dl>
             <div className="figures">
               <b>Seen live since 2023</b>
@@ -282,13 +299,13 @@ export default function Vinyl() {
             </div>
           </div>
         </div>
-        {compact && !waking && <Sheet {...{ view, flipped, play }} flip={setFlipped} go={navigate} shelf={() => { navigate('Crates'); setCrate('shelf'); }} />}
+        {compact && !waking && <Sheet {...{ view, flipped, play }} scan={() => setReceipt(true)} flip={setFlipped} go={navigate} shelf={() => { navigate('Crates'); setCrate('shelf'); }} />}
         {compact && view === 'Crates' && mode === '3d' && room.crates && !flicked && !inHand && <p className="hint">Swipe to flip, tap to pull one out</p>}
         {compact && view === 'Insert' && mode === '3d' && !handled && <p className="hint">Drag the sheet to turn it, swipe to flip it</p>}
         {view === 'Crates' && <Crates {...{ crate, list, sort, failed, browse, play, playing }} pulled={inHand} deck={() => navigate('Turntable')} index={index[crate]}
           setCrate={c => { setCrate(c); setPulled(false); }} pull={setPulled}
           setSort={s => { setSort(s); setPulled(false); setIndex(now => ({ ...now, shelf: 0 })); }} />}
-        {view === 'Turntable' && <Player {...{ deck, motor, setMotor, dispatch, play, sound, hover, shelf, dig }} back={() => show('Crates')} />}
+        {view === 'Turntable' && <Player {...{ deck, motor, setMotor, dispatch, play, sound, hover, shelf, dig, locked }} etching={etched && deck.record ? etching(deck.record, deck.side) : ''} etch={() => setEtched(true)} back={() => show('Crates')} />}
         {view === 'Jacket' && <div className="guide">
           <button onClick={() => play(at(desk))}>Play the record</button>
           <button onClick={() => navigate('Crates')}>Dig through the crates</button>
@@ -296,6 +313,7 @@ export default function Vinyl() {
         </div>}
         {view === 'Insert' && !compact && <div className="guide"><button onClick={() => setFlipped(!flipped)}>{flipped ? 'Flip to credits' : 'Flip to listening history'}</button>{mode === '3d' && !handled && <span>or drag it round</span>}</div>}
       </main>
+      {receipt && <Receipt records={raw.length} close={() => setReceipt(false)} />}
       <footer>
         <nav aria-label="Explore the album">
           {views.map(([name, Icon]) => <button key={name} aria-current={view === name ? 'page' : undefined} onClick={() => navigate(name)}><Icon />{name}</button>)}

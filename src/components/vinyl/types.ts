@@ -11,7 +11,8 @@ export interface ProjectTrack { title: string; story: string; url: string; link:
 export interface AlbumTrack { title: string }
 export type Track = LiveTrack | ProjectTrack | AlbumTrack;
 
-export interface Side { name: string; tracks: Track[] }
+// A hidden side isn't mentioned until it is the one playing.
+export interface Side { name: string; tracks: Track[]; hidden?: boolean }
 export interface Release {
   id: string; crate: 'live' | 'shelf' | 'desk';
   title: string; artist: string; cover: string; edge: string;

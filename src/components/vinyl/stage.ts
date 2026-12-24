@@ -1,14 +1,16 @@
 import * as T from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+import { art } from './art';
 import { ACROSS, createCrate, SLEEVE } from './crate';
 import { card, crease } from './crease';
 import { desk as own, liveSheet } from './catalog';
 import { createDisc, labelArt } from './disc';
 import { settle, SHEET, TILT } from './gesture';
-import { armYaw, grooveRadius, nearestGroove } from './grooves';
+import { etching } from './etching';
+import { armYaw, grooveRadius, labelRadius, lockedRadius, nearestGroove } from './grooves';
 import { Glide, PoseGlide, pose, span, type Pose } from './motion';
-import { percent, tempo, turns, type Control, type Motor } from './motor';
+import { percent, strobe, tempo, turns, type Control, type Motor } from './motor';
 import { durations, type Deck } from './transport';
 import type { Release, View } from './types';
 
@@ -17,6 +19,8 @@ export interface StageState {
   crate: 'live' | 'shelf'; index: number; pulled: boolean;
   live: Release[]; shelf: Release[]; desk: Release;
   deck: Deck; motor: Motor;
+  // The needle is in the locked groove, and the run-out has been read.
+  locked: boolean; etched: boolean;
 }
 export type StageEvent =
   | { type: 'open' } | { type: 'insert' } | { type: 'desk' }
@@ -24,7 +28,7 @@ export type StageEvent =
   | { type: 'progress'; value: number } | { type: 'arrived'; what: 'crates' | 'deck' } | { type: 'failed' }
   | { type: 'cue'; track: number } | { type: 'hover'; track: number | null }
   | { type: 'power' } | { type: 'rpm'; rpm: 33 | 45 } | { type: 'tempo'; tempo: number }
-  | { type: 'handled' } | { type: 'again' } | { type: 'flip'; on: boolean } | { type: 'turn' };
+  | { type: 'handled' } | { type: 'again' } | { type: 'flip'; on: boolean } | { type: 'turn' } | { type: 'etching' };
 interface Page { el: HTMLElement; name: string; object: T.Object3D; back?: boolean; z: number }
 type Station = 'home' | 'live' | 'shelf' | 'deck';
 
@@ -101,7 +105,7 @@ export async function mount(canvas: HTMLCanvasElement, emit: (e: StageEvent) => 
     return map;
   }
   function cover(url: string, fetch = true) {
-    if (url === '/vinyl/cover.webp') return front;
+    if (url === own.cover) return front;
     let hit = covers.get(url);
     if (hit) { covers.delete(url); covers.set(url, hit); return hit.ready ? hit.map : null; }
     if (!fetch) return null;
@@ -120,7 +124,7 @@ export async function mount(canvas: HTMLCanvasElement, emit: (e: StageEvent) => 
     return null;
   }
   // The jacket only needs its cover. The rest is brought in by `furnish`.
-  const front = prepare(await loader.loadAsync(phone ? '/vinyl/cover-small.webp' : '/vinyl/cover.webp'));
+  const front = prepare(await loader.loadAsync(phone ? art('/vinyl/cover-small.webp') : own.cover));
 
   // The small sheets of covers stand in for any print still on its way.
   const sheets: Partial<Record<Release['crate'], { map: T.Texture; rows: number }>> = {}, stamps = new Map<string, T.Texture>();
@@ -216,6 +220,8 @@ export async function mount(canvas: HTMLCanvasElement, emit: (e: StageEvent) => 
   const arrived: Record<Station, boolean> = { home: true, live: false, shelf: false, deck: false };
   let gone = false;
   let platter = new T.Object3D(), arm = new T.Object3D(), lift = new T.Object3D(), lamp: T.MeshStandardMaterial | null = null;
+  // The strobe dots on the platter's rim, and how far round they look to be.
+  let dots: T.Mesh<T.BufferGeometry, T.MeshStandardMaterial> | null = null, crept = 0;
   // The parts of the deck that move under a finger.
   const knobs = new Map<Control, { part: T.Object3D; paint: T.MeshStandardMaterial[]; press: Glide; glow: Glide; until: number }>();
   const lights = new Map<33 | 45, T.MeshStandardMaterial>();
@@ -251,7 +257,7 @@ export async function mount(canvas: HTMLCanvasElement, emit: (e: StageEvent) => 
       }
     };
     const model = async (name: string) => {
-      const packed = await bytes(`/vinyl/models/${name}.bin`);
+      const packed = await bytes(art(`/vinyl/models/${name}.bin`));
       const [a, b] = new Uint8Array(await packed.slice(0, 2).arrayBuffer());
       // Some servers unpack it on the way.
       const body = a === 0x1f && b === 0x8b ? new Response(packed.stream().pipeThrough(new DecompressionStream('gzip'))) : packed;
@@ -261,7 +267,7 @@ export async function mount(canvas: HTMLCanvasElement, emit: (e: StageEvent) => 
     const settle = async (o: T.Object3D) => { await gl.compileAsync(o, camera, scene); };
 
     const bringCrates = async () => {
-      const [shell, wood, live, shelf] = await Promise.all([model('crate'), picture('/vinyl/models/crate.webp', 170e3), picture(liveSheet, 16e3), picture('/vinyl/covers.webp', 250e3)]);
+      const [shell, wood, live, shelf] = await Promise.all([model('crate'), picture(art('/vinyl/models/crate.webp'), 170e3), picture(liveSheet, 16e3), picture(art('/vinyl/covers.webp'), 250e3)]);
       if (gone) return;
       prepare(wood).flipY = false;
       wood.wrapS = wood.wrapT = T.RepeatWrapping;
@@ -283,7 +289,7 @@ export async function mount(canvas: HTMLCanvasElement, emit: (e: StageEvent) => 
       wake();
     };
     const bringDeck = async () => {
-      const [deck, ao] = await Promise.all([model('turntable'), picture('/vinyl/models/turntable-ao.webp', 79e3)]);
+      const [deck, ao] = await Promise.all([model('turntable'), picture(art('/vinyl/models/turntable-ao.webp'), 79e3)]);
       if (gone) return;
       const part = (name: string) => deck.getObjectByName(name)!, body = part('Body');
       deck.position.y = DECK_Y;
@@ -298,6 +304,12 @@ export async function mount(canvas: HTMLCanvasElement, emit: (e: StageEvent) => 
         }
       });
       platter = part('Platter'); arm = part('ArmYaw'); lift = part('ArmLift');
+      part('Rim').traverse(o => {
+        if (!(o instanceof T.Mesh) || o.material.name !== 'Chrome') return;
+        dots = o;
+        o.material = o.material.clone();
+        o.material.emissive.set('#ff8a5c');
+      });
       for (const [name, control] of [['StartStop', 'power'], ['Key33', 33], ['Key45', 45], ['Fader', 'tempo']] as const) {
         const paint: T.MeshStandardMaterial[] = [];
         part(name).traverse(o => {
@@ -324,7 +336,7 @@ export async function mount(canvas: HTMLCanvasElement, emit: (e: StageEvent) => 
       wake();
     };
     const bringInside = async () => {
-      const inside = prepare(await picture(phone ? '/vinyl/inside-small.webp' : '/vinyl/inside.webp', 254e3));
+      const inside = prepare(await picture(art(phone ? '/vinyl/inside-small.webp' : '/vinyl/inside.webp'), 254e3));
       if (gone) return;
       for (const [face, offset] of [[innerRight, .5], [innerLeft, 0]] as const) {
         face.map = inside.clone();
@@ -735,7 +747,7 @@ export async function mount(canvas: HTMLCanvasElement, emit: (e: StageEvent) => 
       if (phase === 'playing') playedFor += Math.min(.1, gap / 1000) * speed.value; else if (phase !== 'raised') playedFor = 0;
       const n = r.sides[deck.side].tracks.length;
       const drift = Math.min(.8, playedFor / 150);
-      go(yaw.step(turning ? armYaw(grooveRadius(deck.track + .1 + drift, n, r.size)) : 0, phase === 'playing' ? Math.min(dt, .02) : dt));
+      go(yaw.step(turning ? armYaw(s.locked ? lockedRadius(r.size) : grooveRadius(deck.track + .1 + drift, n, r.size)) : 0, phase === 'playing' ? Math.min(dt, .02) : dt));
       if (!recalled) carryOn(g, now.sleeve, time);
       g.visible = !(loose && packed && t < .2);
     } else if (now.disc.group.visible || now.sleeve.visible) now.hide();
@@ -764,6 +776,11 @@ export async function mount(canvas: HTMLCanvasElement, emit: (e: StageEvent) => 
     for (const [n, light] of lights) light.emissiveIntensity = motor.on && motor.rpm === n ? 1.4 : 0;
     if (!reduced.matches && speed.value > .001) { spin = (spin - dt * speed.value * (100 / 3) * Math.PI / 30) % (Math.PI * 2); busy = busy || atDeck; }
     platter.rotation.y = spin;
+    if (dots) {
+      if (!reduced.matches) crept = (crept - dt * strobe(speed.value * (100 / 3), motor) * Math.PI / 30) % (Math.PI * 2);
+      dots.rotation.y = crept - spin;
+      dots.material.emissiveIntensity = .55 * Math.min(1, speed.value);
+    }
     if (lamp) lamp.emissiveIntensity = .15 + Math.min(1, speed.value) * 2.2;
     ring.visible = view === 'Turntable' && hoverTrack !== null && turning;
     if (ring.visible) ring.scale.setScalar(grooveRadius(hoverTrack!, deck.record!.sides[deck.side].tracks.length, deck.record!.size));
@@ -831,6 +848,14 @@ export async function mount(canvas: HTMLCanvasElement, emit: (e: StageEvent) => 
     const r = Math.hypot(p.x - spot('deck') - SPIN.x, p.z - SPIN.z), k = d.record.size / 12;
     return r > 1.5 * k || r < .5 * k ? null : nearestGroove(r, d.record.sides[d.side].tracks.length, d.record.size);
   }
+  // Over the label of the record on the platter.
+  function labelAt(e: { clientX: number; clientY: number }) {
+    const d = state!.deck;
+    if (state!.view !== 'Turntable' || !d.record || ['empty', 'loading', 'unloading', 'flipping'].includes(d.phase)) return false;
+    hit(e, []);
+    const p = ray.ray.intersectPlane(new T.Plane(new T.Vector3(0, 1, 0), -(DISC_Y + .014)), new T.Vector3());
+    return !!p && Math.hypot(p.x - spot('deck') - SPIN.x, p.z - SPIN.z) < labelRadius(d.record.size);
+  }
   // Where the pointer is on the turntable's top plate.
   function onPlate(e: { clientX: number; clientY: number }) {
     hit(e, []);
@@ -889,7 +914,10 @@ export async function mount(canvas: HTMLCanvasElement, emit: (e: StageEvent) => 
       } else {
         track = grooveAt(e);
         cursor = track === null ? 'grab' : 'pointer';
-        if (track !== null) says = deck.record!.sides[deck.side].tracks[track].title;
+        if (labelAt(e)) {
+          track = null; next = 'label'; cursor = 'pointer';
+          says = state!.etched ? etching(deck.record!, deck.side) : 'Read the run-out';
+        } else if (track !== null) says = deck.record!.sides[deck.side].tracks[track].title;
       }
     } else if (view === 'Tracklist') cursor = 'grab';
     if (track !== hoverTrack) { emit({ type: 'hover', track: hoverTrack = track }); wake(); }
@@ -1044,7 +1072,8 @@ export async function mount(canvas: HTMLCanvasElement, emit: (e: StageEvent) => 
       }
       const at = sleeveAt(e);
       if (at) emit(at.act === 'pull' ? { type: 'pull' } : { type: 'browse', index: at.index });
-    } else {
+    } else if (labelAt(e)) emit({ type: 'etching' });
+    else {
       const track = grooveAt(e);
       if (track !== null) emit({ type: 'cue', track });
     }
@@ -1097,14 +1126,18 @@ export async function mount(canvas: HTMLCanvasElement, emit: (e: StageEvent) => 
   resize.observe(canvas);
   resize.observe(root.querySelector('.free')!);
   reduced.addEventListener('change', poke);
-  for (const side of [0, 1] as const) ownDisc.label(labelArt(own, 0), side);
+  for (const side of [0, 1] as const) ownDisc.label(labelArt(own, side), side);
 
   furnish().catch(error => { if (!gone) { console.warn(error); emit({ type: 'failed' }); } });
+
+  // Building the shaders takes a second or two, so it is done off to the side
+  // rather than in the first frame. A slow one can finish later instead.
+  await Promise.race([gl.compileAsync(scene, camera), new Promise(done => window.setTimeout(done, 6000))]);
 
   return {
     set(next: StageState) {
       if (state?.view !== next.view) { drop(); orbit.toYaw = orbit.toPitch = spun = toTilt = 0; }
-      if (state && (['view', 'open', 'crate', 'index', 'pulled', 'flipped'] as const).some(k => state![k] !== next[k])) { unpoint(); stale = true; }
+      if (state && (['view', 'open', 'crate', 'index', 'pulled', 'flipped', 'etched'] as const).some(k => state![k] !== next[k])) { unpoint(); stale = true; }
       if (state?.deck.phase !== next.deck.phase || state?.motor !== next.motor) stale = true;
       // A key goes down when it is worked from the panel as well.
       if (state) for (const key of [state.motor.on !== next.motor.on && 'power', state.motor.rpm !== next.motor.rpm && next.motor.rpm] as const) {

@@ -159,6 +159,8 @@ const accessKey = import.meta.env.PUBLIC_WEB3FORMS_ACCESS_KEY;
 </Section>
 
 <script>
+  import { formatPhone, validPhone } from '../../../lib/phone';
+
   document.addEventListener('DOMContentLoaded', () => {
     const form = document.getElementById('contact-form') as HTMLFormElement | null;
     const phoneInput = document.getElementById('phone') as HTMLInputElement | null;
@@ -173,20 +175,13 @@ const accessKey = import.meta.env.PUBLIC_WEB3FORMS_ACCESS_KEY;
     };
 
     // Auto-format the optional phone number as (123) 456-7890
-    phoneInput?.addEventListener('input', () => {
-      const value = phoneInput.value.replace(/\D/g, '');
-      let formatted = '';
-      if (value.length > 0) formatted = '(' + value.substring(0, 3);
-      if (value.length >= 4) formatted += ') ' + value.substring(3, 6);
-      if (value.length >= 7) formatted += '-' + value.substring(6, 10);
-      phoneInput.value = formatted;
-    });
+    phoneInput?.addEventListener('input', () => { phoneInput.value = formatPhone(phoneInput.value); });
 
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
 
-      if (phoneInput && phoneInput.value && phoneInput.value.replace(/\D/g, '').length !== 10) {
-        showStatus('Please enter a valid 10-digit phone number, or leave it blank.', false);
+      if (phoneInput && phoneInput.value.trim() && !validPhone(phoneInput.value)) {
+        showStatus('Please check the phone number, or leave it blank. Start with + if it is outside the US.', false);
         phoneInput.focus();
         return;
       }

@@ -2,14 +2,15 @@ import { useState } from 'react';
 import { LuArrowUpRight, LuChevronLeft, LuChevronRight, LuDisc3, LuPlay, LuSearch, LuShuffle } from 'react-icons/lu';
 import { useArrival } from './arrival';
 import { Grip } from './Sheet';
+import { art } from './art';
 import { artistCount, at, genres, search, sets } from './catalog';
 import { day, pressed, Swatch } from './Player';
 import type { Ref, Release } from './types';
 
 export const sorts = {
-  artist: ['Artist', () => 0],
-  plays: ['Most played', (a: Release, b: Release) => (b.plays ?? 0) - (a.plays ?? 0)],
   added: ['Newest in', (a: Release, b: Release) => (b.added ?? '').localeCompare(a.added ?? '')],
+  plays: ['Most played', (a: Release, b: Release) => (b.plays ?? 0) - (a.plays ?? 0)],
+  artist: ['Artist', () => 0],
   colour: ['Colored vinyl first', (a: Release, b: Release) => +(b.pressing.colors[0] !== '#0c0c0e') - +(a.pressing.colors[0] !== '#0c0c0e')],
 } as const;
 export type Sort = keyof typeof sorts;
@@ -62,7 +63,7 @@ export function Crates({ crate, list, index, pulled, playing, sort, failed, setC
         {!total && query && <div className="actions"><button onClick={() => { setGenre(undefined); setCrate(live ? 'shelf' : 'live'); }}>Look in {live ? 'my collection' : 'seen live'}</button></div>}
         <ul className="found">
           {acts.map(({ ref, track }) => <li key={track.date + track.title}><button onClick={() => play(ref)}>
-            <img src={track.clip ? `/vinyl/live/${track.clip}.webp` : ref.record.cover} alt="" loading="lazy" width="42" height="42" />
+            <img src={track.clip ? art(`/vinyl/live/${track.clip}.webp`) : ref.record.cover} alt="" loading="lazy" width="42" height="42" />
             <span><b>{track.title}</b>{ref.record.group === 'festival' ? ref.record.title : track.venue}, {day(track.date)}</span></button></li>)}
           {records.map(([r, i]) => <li key={r.id}><button onClick={() => choose(i)}><img src={r.cover} alt="" loading="lazy" width="42" height="42" /><span><b>{r.title}</b>{r.artist}</span></button></li>)}
         </ul>

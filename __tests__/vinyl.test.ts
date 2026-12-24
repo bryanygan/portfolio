@@ -1,9 +1,10 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { artistCount, at, cue, cued, desk, genres, keepsakes, liveRecords, search, sets } from '../src/components/vinyl/catalog';
+import { etching } from '../src/components/vinyl/etching';
+import { artistCount, at, bonus, cue, cued, desk, genres, keepsakes, liveRecords, search, sets } from '../src/components/vinyl/catalog';
 import { settle as release } from '../src/components/vinyl/gesture';
 import { armYaw, grooveRadius, nearestGroove, stylusAt } from '../src/components/vinyl/grooves';
-import { cut, pace, percent, tempo } from '../src/components/vinyl/motor';
+import { cut, pace, percent, strobe, tempo, turn, turns } from '../src/components/vinyl/motor';
 import { durations, idle, transport, type Deck } from '../src/components/vinyl/transport';
 import type { LiveTrack, Release } from '../src/components/vinyl/types';
 
@@ -190,5 +191,32 @@ describe('records', () => {
   });
   it('has a track for every object in the gatefold', () => {
     for (const k of keepsakes) expect(desk.sides[0].tracks[k.track]).toBeDefined();
+  });
+});
+
+describe('things to find', () => {
+  it('etches something different on both sides of every record', () => {
+    const rows = [desk, ...liveRecords, ...shelf.map((r: Release, cell: number) => ({ ...r, cell, crate: 'shelf' }))] as Release[];
+    const all = rows.flatMap(r => r.sides.map((_, i) => etching(r, i)));
+    expect(new Set(all).size).toBe(all.length);
+    expect(all.some(s => s.includes('undefined'))).toBe(false);
+  });
+  it('keeps the hidden track off the tracklist but gives it an address', () => {
+    expect(desk.sides.map(s => !!s.hidden)).toEqual([false, true]);
+    expect(cue(bonus)).toBe('munchmatch');
+    expect(cued('munchmatch')).toEqual(bonus);
+    const { deck, phases } = settle(transport(start.deck, { type: 'play', to: bonus }));
+    expect(phases).toContain('flipping');
+    expect([deck.phase, deck.side, deck.track]).toEqual(['playing', 1, 0]);
+  });
+  it('holds the strobe dots still at the right speed and lets them creep off it', () => {
+    for (const rpm of [33, 45] as const) {
+      const at = (tempo: number) => { const m = { on: true, rpm, tempo }; return strobe(turns(m), m); };
+      expect(at(0)).toBeCloseTo(0);
+      expect(at(2)).toBeGreaterThan(0);
+      expect(at(-2)).toBeCloseTo(-at(2));
+    }
+    expect(strobe(0, { on: false, rpm: 33, tempo: 0 })).toBe(0);
+    expect(turn(desk)).toBeCloseTo(1.8);
   });
 });
