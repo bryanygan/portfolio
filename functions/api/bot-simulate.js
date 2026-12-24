@@ -176,13 +176,11 @@ function isPlainObject(value) {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-// This makes this specific route server-rendered
-export const prerender = false;
-
-export async function POST({ request, clientAddress }) {
+// A Cloudflare Pages Function, served at /api/bot-simulate. The rest of the site is static.
+export async function onRequestPost({ request }) {
   // Rate-limit identity is always the edge client address. `userId` is
   // attacker-controlled and must never influence throttling.
-  const identifier = clientAddress || 'unknown';
+  const identifier = request.headers.get('cf-connecting-ip') || 'unknown';
 
   try {
     // Reject oversized bodies before parsing to avoid wasting CPU/memory on
