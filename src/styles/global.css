@@ -3,8 +3,22 @@
 @tailwind utilities;
 
 /* Additional custom styles */
-html {
-  scroll-behavior: smooth;
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+/* The brand blue is too dim to read as text on the dark background. */
+@layer base {
+  .dark .text-primary,
+  .dark .hover\:text-primary:hover {
+    color: #8da4f0;
+  }
+
+  .dark .border-primary {
+    border-color: #8da4f0;
+  }
 }
 
 body {

@@ -87,7 +87,7 @@ export function Player({ deck, motor, setMotor, dispatch, play, sound, hover, sh
   const side = want?.side ?? deck.side, index = want?.track ?? deck.track;
   useEffect(() => {
     const box = list.current, row = box?.children[index] as HTMLElement | undefined;
-    if (box && row) box.scrollTo({ top: row.offsetTop - box.clientHeight / 2 + row.clientHeight / 2, behavior: 'smooth' });
+    if (box && row) box.scrollTo({ top: row.offsetTop - box.clientHeight / 2 + row.clientHeight / 2, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
   }, [record, side, index]);
   const aside = useRef<HTMLParagraphElement>(null);
   useEffect(() => { if (etching) aside.current?.scrollIntoView({ block: 'nearest' }); }, [etching]);

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import ChatInterface from './ChatInterface';
 import CommandInput from './CommandInput';
 
@@ -8,9 +8,13 @@ const BotSimulator = () => {
       id: 1,
       type: 'bot',
       content: 'Welcome to the ZR Eats Bot Simulator! 🤖\n⚠️ This is a demonstration only — do NOT enter real card numbers, CVVs, or personal emails.\nTry commands like `/fusion_assist`, `/wool_order`, or `/payments`.\nTurn on **Demo admin** at the top to try the ones marked (Admin).',
-      timestamp: new Date(),
+      timestamp: null,
     }
   ]);
+  // The page is built ahead of time, so the welcome is only stamped once it is open.
+  useEffect(() => {
+    setMessages(now => now.map(m => m.timestamp ? m : { ...m, timestamp: new Date() }));
+  }, []);
   const [isTyping, setIsTyping] = useState(false);
   const [demoAdmin, setDemoAdmin] = useState(false);
   const [showPoolStatus, setShowPoolStatus] = useState(false);

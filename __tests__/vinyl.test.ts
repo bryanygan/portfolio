@@ -1,10 +1,11 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { etching } from '../src/components/vinyl/etching';
-import { artistCount, at, bonus, cue, cued, desk, genres, keepsakes, liveRecords, search, sets } from '../src/components/vinyl/catalog';
+import { address, artistCount, at, bonus, cue, cued, desk, genres, keepsakes, liveRecords, places, rotation, search, sets } from '../src/components/vinyl/catalog';
 import { settle as release } from '../src/components/vinyl/gesture';
 import { armYaw, grooveRadius, nearestGroove, stylusAt } from '../src/components/vinyl/grooves';
 import { cut, pace, percent, strobe, tempo, turn, turns } from '../src/components/vinyl/motor';
+import { retry } from '../src/components/vinyl/retry';
 import { durations, idle, transport, type Deck } from '../src/components/vinyl/transport';
 import type { LiveTrack, Release } from '../src/components/vinyl/types';
 
@@ -191,6 +192,43 @@ describe('records', () => {
   });
   it('has a track for every object in the gatefold', () => {
     for (const k of keepsakes) expect(desk.sides[0].tracks[k.track]).toBeDefined();
+  });
+});
+
+describe('addresses', () => {
+  const views = ['Tracklist', 'Gatefold', 'Insert', 'Crates', 'Turntable'] as const;
+  it('gives every view one that leads back to it', () => {
+    for (const view of views) for (const crate of ['live', 'shelf'] as const) expect(places[address(view, crate, null)]).toBe(view);
+    expect(address('Jacket', 'live', at(desk))).toBe('');
+    expect(address('Crates', 'shelf', null)).not.toBe(address('Crates', 'live', null));
+  });
+  it('uses the track on the turntable, and falls back for records without track addresses', () => {
+    expect(address('Turntable', 'live', at(desk))).toBe('crazy8s');
+    expect(address('Turntable', 'shelf', at({ ...desk, crate: 'shelf' }))).toBe('turntable');
+  });
+  it('never gives a track the address of a view', () => {
+    for (const id of Object.keys(places)) expect(cued(id)).toBeUndefined();
+  });
+});
+
+describe('downloads', () => {
+  it('asks again after a failure, and gives up in the end', async () => {
+    let asked = 0;
+    const after = (n: number) => () => ++asked > n ? Promise.resolve('here') : Promise.reject(new Error('dropped'));
+    expect(await retry(after(2), [0, 0])).toBe('here');
+    expect(asked).toBe(3);
+    asked = 0;
+    await expect(retry(after(9), [0, 0])).rejects.toThrow('dropped');
+    expect(asked).toBe(3);
+  });
+});
+
+describe('listening figures', () => {
+  it('agree between the insert and the crate', () => {
+    const [, name, plays] = rotation.find(([kind]) => kind === 'Album')!;
+    const copies = shelf.filter((r: Release) => r.title.replace(/ \(.*/, '') === name);
+    expect(copies.length).toBeGreaterThan(0);
+    for (const r of copies) expect(r.plays!.toLocaleString('en-US')).toBe(plays);
   });
 });
 

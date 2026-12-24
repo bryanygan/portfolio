@@ -10,6 +10,7 @@ import { settle, SHEET, TILT } from './gesture';
 import { etching } from './etching';
 import { armYaw, grooveRadius, labelRadius, lockedRadius, nearestGroove } from './grooves';
 import { Glide, PoseGlide, pose, span, type Pose } from './motion';
+import { retry } from './retry';
 import { percent, strobe, tempo, turns, type Control, type Motor } from './motor';
 import { durations, type Deck } from './transport';
 import type { Release, View } from './types';
@@ -25,7 +26,7 @@ export interface StageState {
 export type StageEvent =
   | { type: 'open' } | { type: 'insert' } | { type: 'desk' }
   | { type: 'browse'; index: number } | { type: 'nudge'; by: number } | { type: 'pull' } | { type: 'putback' } | { type: 'play' }
-  | { type: 'progress'; value: number } | { type: 'arrived'; what: 'crates' | 'deck' } | { type: 'failed' }
+  | { type: 'progress'; value: number } | { type: 'arrived'; what: 'crates' | 'deck' } | { type: 'failed'; what: 'crates' | 'deck' }
   | { type: 'cue'; track: number } | { type: 'hover'; track: number | null }
   | { type: 'power' } | { type: 'rpm'; rpm: 33 | 45 } | { type: 'tempo'; tempo: number }
   | { type: 'handled' } | { type: 'again' } | { type: 'flip'; on: boolean } | { type: 'turn' } | { type: 'etching' };
@@ -123,8 +124,8 @@ export async function mount(canvas: HTMLCanvasElement, emit: (e: StageEvent) => 
     }
     return null;
   }
-  // The jacket only needs its cover. The rest is brought in by `furnish`.
-  const front = prepare(await loader.loadAsync(phone ? art('/vinyl/cover-small.webp') : own.cover));
+  // The jacket only needs its cover. The rest is brought in by `supplies`.
+  const front = prepare(await retry(() => loader.loadAsync(phone ? art('/vinyl/cover-small.webp') : own.cover)));
 
   // The small sheets of covers stand in for any print still on its way.
   const sheets: Partial<Record<Release['crate'], { map: T.Texture; rows: number }>> = {}, stamps = new Map<string, T.Texture>();
@@ -235,8 +236,9 @@ export async function mount(canvas: HTMLCanvasElement, emit: (e: StageEvent) => 
     roots[id].add(crates[id].group);
   }
 
-  // Everything past the jacket, fetched once that is on screen.
-  async function furnish() {
+  // Everything past the jacket, fetched once that is on screen. Each part comes
+  // on its own, so one that fails leaves the rest standing and can be sent for again.
+  function supplies() {
     const gltf = new GLTFLoader();
     const total = 1450e3;
     let had = 0, said = 0;
@@ -245,7 +247,7 @@ export async function mount(canvas: HTMLCanvasElement, emit: (e: StageEvent) => 
       const value = Math.min(99, Math.round(had / total * 100));
       if (value > said && !gone) emit({ type: 'progress', value: said = value });
     };
-    const bytes = async (url: string) => {
+    const bytes = (url: string) => retry(async () => {
       const res = await fetch(url);
       if (!res.ok || !res.body) throw new Error(url + ' ' + res.status);
       const parts: BlobPart[] = [], reader = res.body.getReader();
@@ -255,7 +257,7 @@ export async function mount(canvas: HTMLCanvasElement, emit: (e: StageEvent) => 
         parts.push(value as BlobPart);
         count(value.length);
       }
-    };
+    });
     const model = async (name: string) => {
       const packed = await bytes(art(`/vinyl/models/${name}.bin`));
       const [a, b] = new Uint8Array(await packed.slice(0, 2).arrayBuffer());
@@ -263,7 +265,7 @@ export async function mount(canvas: HTMLCanvasElement, emit: (e: StageEvent) => 
       const body = a === 0x1f && b === 0x8b ? new Response(packed.stream().pipeThrough(new DecompressionStream('gzip'))) : packed;
       return (await gltf.parseAsync(await body.arrayBuffer(), '')).scene;
     };
-    const picture = async (url: string, size: number) => { const map = await loader.loadAsync(url); count(size); return map; };
+    const picture = async (url: string, size: number) => { const map = await retry(() => loader.loadAsync(url)); count(size); return map; };
     const settle = async (o: T.Object3D) => { await gl.compileAsync(o, camera, scene); };
 
     const bringCrates = async () => {
@@ -350,11 +352,13 @@ export async function mount(canvas: HTMLCanvasElement, emit: (e: StageEvent) => 
     };
     // The gatefold art can be late without holding up the rest.
     bringInside().catch(error => console.warn(error));
-    await Promise.all([bringCrates(), bringDeck()]);
+    return (what: 'crates' | 'deck') => {
+      (what === 'crates' ? bringCrates : bringDeck)().catch(error => { if (!gone) { console.warn(error); emit({ type: 'failed', what }); } });
+    };
   }
 
   // --- State and followers.
-  let state: StageState | null = null, phaseAt = 0, last = 0, frame = 0, until = 0;
+  let state: StageState | null = null, phaseAt = 0, last = 0, frame = 0, until = 0, cruising = false, shaded = 0;
   let width = 0, height = 0, slow = 0;
   let hoverTrack: number | null = null, spin = 0, playedFor = 0;
   // Where the record being loaded was last seen, in world space.
@@ -488,6 +492,8 @@ export async function mount(canvas: HTMLCanvasElement, emit: (e: StageEvent) => 
   }
 
   function draw(time: number) {
+    // With only the record going round, 60 frames a second is plenty.
+    if (cruising && time >= until && time - last < 10) { frame = requestAnimationFrame(draw); return; }
     frame = 0;
     const s = state;
     const bounds = canvas.getBoundingClientRect();
@@ -505,7 +511,7 @@ export async function mount(canvas: HTMLCanvasElement, emit: (e: StageEvent) => 
     if (slow > 8 && gl.getPixelRatio() > .8) { gl.setPixelRatio(Math.max(.8, gl.getPixelRatio() - .3)); slow = 0; }
     const dt = reduced.matches || !started ? 9 : Math.min(.06, Math.max(0, gap / 1000));
     started = true;
-    let busy = false, landed = false;
+    let busy = false, spinning = false, landed = false;
     const go = (b: boolean) => { busy = b || busy; };
 
     const { view, deck } = s;
@@ -747,7 +753,9 @@ export async function mount(canvas: HTMLCanvasElement, emit: (e: StageEvent) => 
       if (phase === 'playing') playedFor += Math.min(.1, gap / 1000) * speed.value; else if (phase !== 'raised') playedFor = 0;
       const n = r.sides[deck.side].tracks.length;
       const drift = Math.min(.8, playedFor / 150);
-      go(yaw.step(turning ? armYaw(s.locked ? lockedRadius(r.size) : grooveRadius(deck.track + .1 + drift, n, r.size)) : 0, phase === 'playing' ? Math.min(dt, .02) : dt));
+      const groove = turning ? armYaw(s.locked ? lockedRadius(r.size) : grooveRadius(deck.track + .1 + drift, n, r.size)) : 0;
+      // Following the groove inwards is too slow to count as a move.
+      go(yaw.step(groove, phase === 'playing' ? Math.min(dt, .02) : dt) && (phase !== 'playing' || Math.abs(groove - yaw.value) > .002));
       if (!recalled) carryOn(g, now.sleeve, time);
       g.visible = !(loose && packed && t < .2);
     } else if (now.disc.group.visible || now.sleeve.visible) now.hide();
@@ -774,7 +782,7 @@ export async function mount(canvas: HTMLCanvasElement, emit: (e: StageEvent) => 
       for (const m of k.paint) m.emissiveIntensity = .16 * k.glow.value;
     }
     for (const [n, light] of lights) light.emissiveIntensity = motor.on && motor.rpm === n ? 1.4 : 0;
-    if (!reduced.matches && speed.value > .001) { spin = (spin - dt * speed.value * (100 / 3) * Math.PI / 30) % (Math.PI * 2); busy = busy || atDeck; }
+    if (!reduced.matches && speed.value > .001) { spin = (spin - dt * speed.value * (100 / 3) * Math.PI / 30) % (Math.PI * 2); spinning = atDeck; }
     platter.rotation.y = spin;
     if (dots) {
       if (!reduced.matches) crept = (crept - dt * strobe(speed.value * (100 / 3), motor) * Math.PI / 30) % (Math.PI * 2);
@@ -818,12 +826,19 @@ export async function mount(canvas: HTMLCanvasElement, emit: (e: StageEvent) => 
     scene.updateMatrixWorld();
     placePages();
     held.shade(); now.shade();
+    // A round record casts the same shadow however far it has turned, so only
+    // the arm needs a new one, and that hardly moves.
+    cruising = spinning && !busy && time >= until;
+    gl.shadowMap.autoUpdate = !cruising || !!deck.record?.heart;
+    if (cruising && time - shaded > 500) gl.shadowMap.needsUpdate = true;
+    if (gl.shadowMap.autoUpdate || gl.shadowMap.needsUpdate) shaded = time;
     gl.render(scene, camera);
-    if (!busy && gl.getPixelRatio() !== sharp && time > until) { gl.setPixelRatio(sharp); gl.setSize(width, height, false); gl.render(scene, camera); }
-    if (busy || time < until) frame = requestAnimationFrame(draw);
-    root.dataset.settled = String(!busy);
+    const still = !busy && !spinning;
+    if (still && gl.getPixelRatio() !== sharp && time > until) { gl.setPixelRatio(sharp); gl.setSize(width, height, false); gl.render(scene, camera); }
+    if (!still || time < until) frame = requestAnimationFrame(draw);
+    root.dataset.settled = String(still);
     // Things have come to rest under a mouse that may not have moved.
-    if ((landed || (calm && !stale && !busy && time >= until)) && mouse) point(mouse);
+    if ((landed || (calm && !stale && still && time >= until)) && mouse) point(mouse);
   }
   function wake(ms = 120) {
     until = Math.max(until, performance.now() + ms);
@@ -1128,13 +1143,15 @@ export async function mount(canvas: HTMLCanvasElement, emit: (e: StageEvent) => 
   reduced.addEventListener('change', poke);
   for (const side of [0, 1] as const) ownDisc.label(labelArt(own, side), side);
 
-  furnish().catch(error => { if (!gone) { console.warn(error); emit({ type: 'failed' }); } });
+  const bring = supplies();
+  bring('crates'); bring('deck');
 
   // Building the shaders takes a second or two, so it is done off to the side
   // rather than in the first frame. A slow one can finish later instead.
   await Promise.race([gl.compileAsync(scene, camera), new Promise(done => window.setTimeout(done, 6000))]);
 
   return {
+    bring,
     set(next: StageState) {
       if (state?.view !== next.view) { drop(); orbit.toYaw = orbit.toPitch = spun = toTilt = 0; }
       if (state && (['view', 'open', 'crate', 'index', 'pulled', 'flipped', 'etched'] as const).some(k => state![k] !== next[k])) { unpoint(); stale = true; }

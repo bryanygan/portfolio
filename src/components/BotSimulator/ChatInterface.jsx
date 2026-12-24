@@ -16,7 +16,7 @@ const ChatInterface = ({ messages, isTyping, onButtonClick }) => {
   }, [messages, isTyping]);
 
   const formatTimestamp = (date) => {
-    return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    return date?.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
   };
 
   // Component for code blocks with copy functionality

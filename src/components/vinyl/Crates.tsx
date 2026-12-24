@@ -18,10 +18,10 @@ export type Sort = keyof typeof sorts;
 interface Props {
   crate: 'live' | 'shelf'; list: Release[]; index: number; pulled: boolean; playing: boolean; sort: Sort; failed: boolean;
   setCrate: (c: 'live' | 'shelf') => void; setSort: (s: Sort) => void;
-  browse: (index: number) => void; pull: (on: boolean) => void; play: (to: Ref) => void; deck: () => void;
+  browse: (index: number) => void; pull: (on: boolean) => void; play: (to: Ref) => void; deck: () => void; again: () => void;
 }
 
-export function Crates({ crate, list, index, pulled, playing, sort, failed, setCrate, setSort, browse, pull, play, deck }: Props) {
+export function Crates({ crate, list, index, pulled, playing, sort, failed, setCrate, setSort, browse, pull, play, deck, again }: Props) {
   const [query, setQuery] = useState('');
   const [genre, setGenre] = useState<string>();
   const panel = useArrival(crate);
@@ -67,7 +67,7 @@ export function Crates({ crate, list, index, pulled, playing, sort, failed, setC
             <span><b>{track.title}</b>{ref.record.group === 'festival' ? ref.record.title : track.venue}, {day(track.date)}</span></button></li>)}
           {records.map(([r, i]) => <li key={r.id}><button onClick={() => choose(i)}><img src={r.cover} alt="" loading="lazy" width="42" height="42" /><span><b>{r.title}</b>{r.artist}</span></button></li>)}
         </ul>
-      </> : !record ? <p className="wait">{failed ? 'The collection didn’t load. Refresh to try again.' : 'Carrying the crate over…'}</p> : <>
+      </> : !record ? <p className="wait">{failed ? <>The collection didn’t load. <button onClick={again}>Try again</button></> : 'Carrying the crate over…'}</p> : <>
         <div className="sleeve-notes" aria-live="polite">
           <p className="by">{record.artist}</p>
           <h2>{record.title}</h2>

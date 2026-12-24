@@ -61,7 +61,7 @@ export function Clip({ src, poster, label, playing = true, sound = false, rate =
   return (
     <div className="clip">
       <video ref={ref} poster={poster} loop playsInline preload="metadata" aria-label={label} onPlaying={() => { if (!forced.current) setHeld(false); }} onError={onError} />
-      {held && on && <button aria-label={'Play ' + label} onClick={() => { asked.current = true; void ref.current!.play().catch(() => {}); }}><LuPlay /></button>}
+      {held && on && <button aria-label={'Play ' + label} onClick={() => { asked.current = true; forced.current = false; void ref.current!.play().catch(() => {}); }}><LuPlay /></button>}
     </div>
   );
 }

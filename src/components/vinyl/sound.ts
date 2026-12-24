@@ -6,7 +6,9 @@ export function createSound() {
   const bus = context.createGain();
   bus.gain.value = 0.16;
   bus.connect(context.destination);
-  let timer: number | undefined;
+  // Unlocked while still inside the tap that asked for it.
+  void context.resume();
+  let timer: number | undefined, rest: number | undefined;
   let voice: GainNode | undefined;
   let crackle: AudioBufferSourceNode | undefined;
   // How fast the platter turns, where 1 is the speed the record was cut at. It
@@ -16,8 +18,11 @@ export function createSound() {
   bend.offset.value = 0;
   bend.start();
 
+  // With nothing to play the audio hardware is let go, once the sound has died away.
   function stop() {
     window.clearInterval(timer);
+    window.clearTimeout(rest);
+    rest = window.setTimeout(() => void context.suspend(), 500);
     crackle?.stop(context.currentTime + .15);
     crackle = undefined;
     if (voice) {
@@ -62,6 +67,7 @@ export function createSound() {
   // `locked` is the length of a turn, once the music has run out.
   function start(song: number | null, locked?: number) {
     stop();
+    window.clearTimeout(rest);
     void context.resume();
     const output = context.createGain();
     output.connect(bus);
@@ -121,5 +127,5 @@ export function createSound() {
   // With nothing playing there is nothing to slow down, so it is simply set.
   function setRate(to: number) { target = to; if (!voice) rate = to; }
 
-  return { start, stop, setRate, close() { stop(); void context.close(); } };
+  return { start, stop, setRate, close() { stop(); window.clearTimeout(rest); void context.close(); } };
 }

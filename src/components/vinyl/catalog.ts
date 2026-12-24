@@ -1,6 +1,7 @@
 import { art } from './art';
 import live from './data/live.json';
-import type { LiveTrack, Pressing, Ref, Release } from './types';
+import { retry } from './retry';
+import type { LiveTrack, Pressing, Ref, Release, View } from './types';
 
 // The published site plays concert clips from Cloudflare R2. On my computer they
 // come from public/vinyl/live, so new ones show before they are uploaded.
@@ -85,10 +86,20 @@ export function cue({ record, side, track }: Ref) {
 }
 export const cued = (id: string): Ref | undefined => id ? [...desk.sides.flatMap((s, side) => s.tracks.map((_, i) => at(desk, side, i))), ...sets.map(s => s.ref)].find(r => cue(r) === id) : undefined;
 
+// So does everywhere else on the album, which is what makes Back work.
+export const places: Record<string, View> = { tracklist: 'Tracklist', gatefold: 'Gatefold', insert: 'Insert', crates: 'Crates', collection: 'Crates', turntable: 'Turntable' };
+export function address(view: View, crate: 'live' | 'shelf', on: Ref | null) {
+  if (view === 'Jacket') return '';
+  if (view === 'Crates') return crate === 'live' ? 'crates' : 'collection';
+  return (view === 'Turntable' && on && cue(on)) || view.toLowerCase();
+}
+
 export async function loadShelf(): Promise<Release[]> {
-  const res = await fetch(art('/vinyl/collection.json'));
-  if (!res.ok) throw new Error('Collection ' + res.status);
-  const rows = await res.json() as (Omit<Release, 'sides' | 'crate' | 'cover'> & { sides: { name: string; tracks: string[] }[] })[];
+  const rows = await retry(async () => {
+    const res = await fetch(art('/vinyl/collection.json'));
+    if (!res.ok) throw new Error('Collection ' + res.status);
+    return res.json();
+  }) as (Omit<Release, 'sides' | 'crate' | 'cover'> & { sides: { name: string; tracks: string[] }[] })[];
   return rows.map((r, cell) => ({
     ...r, cell, crate: 'shelf', cover: art(`/vinyl/covers/${r.id}.webp`),
     sides: r.sides.map(s => ({ name: s.name, tracks: s.tracks.map(title => ({ title })) })),
@@ -99,7 +110,8 @@ export const at = (record: Release, side = 0, track = 0): Ref => ({ record, side
 
 // Raw scrobble counts from the Aug 2020 to Dec 2026 export.
 export const scrobbles = 116575;
-export const rotation = [['Artist', 'Playboi Carti', '5,103'], ['Album', 'Donda', '1,597'], ['Track', 'Location', '330']];
+// Donda takes in the deluxe edition, as it does in the crate.
+export const rotation = [['Artist', 'Playboi Carti', '5,103'], ['Album', 'Donda', '1,665'], ['Track', 'Location', '330']];
 
 // Kept in step with src/components/sections/Experience.astro on the main site.
 export const credits = [

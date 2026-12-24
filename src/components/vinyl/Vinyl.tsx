@@ -2,7 +2,7 @@ import { useEffect, useMemo, useReducer, useRef, useState, type CSSProperties } 
 import {
   LuArchive, LuArrowUpRight, LuBookOpen, LuDisc3, LuFileText, LuListMusic, LuPlus, LuSquare, LuVolume2, LuVolumeX,
 } from 'react-icons/lu';
-import { analytics, artistCount, at, bonus, credits, cue, cued, desk, keepsakes, liveRecords, loadShelf, mostSeen, nights, profile, rotation, scrobbles } from './catalog';
+import { address, analytics, artistCount, at, bonus, credits, cue, cued, desk, keepsakes, liveRecords, loadShelf, mostSeen, nights, places, profile, rotation, scrobbles } from './catalog';
 import { art } from './art';
 import { Crates, sorts, type Sort } from './Crates';
 import { etching } from './etching';
@@ -46,6 +46,8 @@ export default function Vinyl() {
   const [mode, setMode] = useState<'loading' | '3d' | 'flat'>('loading');
   const [progress, setProgress] = useState(12);
   const [room, setRoom] = useState({ crates: false, deck: false, value: 0 });
+  // What didn't make it, even after asking again.
+  const [lost, setLost] = useState({ crates: false, deck: false }), [asks, setAsks] = useState(0);
   const [flicked, setFlicked] = useState(false);
   const [handled, setHandled] = useState(false);
   const [restarts, setRestarts] = useState(0);
@@ -63,7 +65,7 @@ export default function Vinyl() {
   const playing = !!deck.record && list[index[crate]]?.id === deck.record.id, inHand = pulled && !playing;
 
   const waking = mode === 'loading';
-  useEffect(() => { if (!waking) loadShelf().then(setRaw, () => setFailed(true)); }, [waking]);
+  useEffect(() => { if (!waking) loadShelf().then(setRaw, () => setFailed(true)); }, [waking, asks]);
 
   function show(next: View) {
     setView(next);
@@ -82,7 +84,6 @@ export default function Vinyl() {
   function navigate(next: View) {
     if (next === 'Turntable' && deck.phase === 'empty') play(at(inHand ? list[index[crate]] : desk));
     else show(next);
-    main.current?.focus({ preventScroll: true });
   }
   function browse(to: number | ((from: number) => number)) {
     setFlicked(true);
@@ -120,7 +121,7 @@ export default function Vinyl() {
       case 'flip': return setFlipped(e.on);
       case 'progress': return setRoom(now => ({ ...now, value: e.value }));
       case 'arrived': return setRoom(now => ({ ...now, [e.what]: true }));
-      case 'failed': return setMode('flat');
+      case 'failed': return setLost(now => ({ ...now, [e.what]: true }));
       case 'hover': return setHover(e.track);
       case 'cue': return deck.record && play(at(deck.record, deck.side, e.track));
     }
@@ -132,7 +133,7 @@ export default function Vinyl() {
 
   useEffect(() => {
     let gone = false;
-    const lost = () => { stage.current = null; setMode('flat'); };
+    const lost = () => { gone = true; stage.current?.dispose(); stage.current = null; setMode('flat'); };
     const node = canvas.current!;
     node.addEventListener('webglcontextlost', lost);
     setProgress(35);
@@ -163,12 +164,12 @@ export default function Vinyl() {
   useEffect(() => {
     const length = durations[deck.phase];
     // The needle waits for the turntable to be carried in.
-    if (!length || (mode === '3d' && !room.deck) || mode === 'loading') return;
-    const quick = mode === 'flat' || matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!length || (mode === '3d' && !room.deck && !lost.deck) || mode === 'loading') return;
+    const quick = mode === 'flat' || lost.deck || matchMedia('(prefers-reduced-motion: reduce)').matches;
     const timer = window.setTimeout(() => dispatch({ type: 'advance' }), quick ? 0 : length);
     return () => window.clearTimeout(timer);
     // Asking for another track part-way through a phase must not start it over.
-  }, [deck.phase, deck.record, deck.side, deck.track, mode, room.deck, restarts]);
+  }, [deck.phase, deck.record, deck.side, deck.track, mode, room.deck, lost.deck, restarts]);
 
   // The last track doesn't go on for ever: the needle ends up in the locked groove.
   const last = !!deck.record && deck.track === deck.record.sides[deck.side].tracks.length - 1, rate = pace(motor, deck.record);
@@ -180,20 +181,49 @@ export default function Vinyl() {
     return () => window.clearTimeout(timer);
   }, [deck, last, rate, locked]);
 
-  // The address follows the needle, and opening one drops the needle there.
+  // Every view has its own address, and so does every track, so Back goes back
+  // a view. `entry` is the view the browser's current entry stands for, and
+  // `heading` one that an address has asked for and that isn't up yet.
+  const entry = useRef<View>('Jacket'), heading = useRef<View | null>(null);
+  const cueUp = deck.want ?? (deck.record && at(deck.record, deck.side, deck.track));
+  const here = address(view, crate, cueUp);
   const jump = useRef(() => {});
-  jump.current = () => { const to = cued(location.hash.slice(1)); if (to) play(to); };
-  useEffect(() => { if (mode !== 'loading') jump.current(); }, [mode]);
+  jump.current = () => {
+    const id = location.hash.slice(1), to = cued(id), next = to ? 'Turntable' : id ? places[id] : 'Jacket';
+    if (!next) return;
+    document.querySelector<HTMLDialogElement>('dialog[open]')?.close();
+    entry.current = next;
+    if (next !== view) heading.current = next;
+    // Whatever is on the turntable already just carries on.
+    if (to && !(cueUp && cue(cueUp) === id)) play(to);
+    else if (next !== view) navigate(next);
+    if (next === 'Crates') setCrate(id === 'collection' ? 'shelf' : 'live');
+  };
+  useEffect(() => { if (!waking) jump.current(); }, [waking]);
   useEffect(() => {
     const listen = () => jump.current();
     window.addEventListener('hashchange', listen);
     return () => window.removeEventListener('hashchange', listen);
   }, []);
   useEffect(() => {
-    if (mode === 'loading' || (view === 'Turntable' && deck.phase !== 'playing')) return;
-    const id = view === 'Turntable' ? cue(at(deck.record!, deck.side, deck.track)) : '';
-    if (location.hash.slice(1) !== id) history.replaceState(null, '', location.pathname + location.search + (id && '#' + id));
-  }, [mode, view, deck]);
+    if (waking || (heading.current && heading.current !== view)) return;
+    heading.current = null;
+    if (location.hash.slice(1) !== here) {
+      // Moving on is a new entry. Another track or crate is still the same one.
+      history[entry.current === view ? 'replaceState' : 'pushState'](null, '', location.pathname + location.search + (here && '#' + here));
+    }
+    entry.current = view;
+  }, [waking, view, here]);
+
+  // Whoever is on a keyboard is taken along to the new view, and isn't left
+  // nowhere when the button they pressed goes away.
+  const seen = useRef(view), focused = useRef<Element | null>(null);
+  useEffect(() => {
+    const adrift = focused.current && !focused.current.isConnected && document.activeElement === document.body;
+    if (seen.current !== view || adrift) main.current?.focus({ preventScroll: true });
+    if (adrift) focused.current = null;
+    seen.current = view;
+  });
 
   useEffect(() => () => audio.current?.close(), []);
   useEffect(() => {
@@ -204,7 +234,8 @@ export default function Vinyl() {
   useEffect(() => audio.current?.setRate(pace(motor, deck.record)), [sound, motor, deck.record]);
 
   function keys(e: KeyboardEvent) {
-    if (document.querySelector('dialog[open]') || e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement) return;
+    // Alt and an arrow is the browser's own Back.
+    if (e.altKey || e.ctrlKey || e.metaKey || document.querySelector('dialog[open]') || e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement) return;
     if (e.key === 'Escape') return inHand ? setPulled(false) : navigate('Jacket');
     const by = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
     if (view !== 'Crates' || !by) return;
@@ -220,10 +251,16 @@ export default function Vinyl() {
     return () => window.removeEventListener('keydown', listen);
   }, []);
 
-  const coming = mode === '3d' && ((view === 'Crates' && !room.crates) || (view === 'Turntable' && !room.deck));
+  const part = view === 'Crates' ? 'crates' : view === 'Turntable' ? 'deck' : null;
+  const missing = mode === '3d' && part && lost[part] ? part : null, coming = mode === '3d' && part && !room[part] && !missing;
+  function again(what: 'crates' | 'deck') {
+    setLost(now => ({ ...now, [what]: false }));
+    stage.current?.bring(what);
+  }
   const spare = view === 'Turntable' ? deck.want?.record ?? deck.record : view === 'Crates' ? list[index[crate]] : desk;
   return (
-    <div className="pressing" style={{ '--inside': `url(${art('/vinyl/inside.webp')})` } as CSSProperties} data-view={view} data-mode={mode} data-pulled={inHand} data-ready={mode === 'flat' || (room.crates && room.deck)}>
+    <div className="pressing" style={{ '--inside': `url(${art('/vinyl/inside.webp')})` } as CSSProperties} data-view={view} data-mode={mode} data-pulled={inHand} data-ready={mode === 'flat' || ((room.crates || lost.crates) && (room.deck || lost.deck))}
+      onFocus={e => { focused.current = e.target; }}>
       <canvas ref={canvas} className="stage" aria-hidden="true" />
       <p className="tip" aria-hidden="true" />
       <header>
@@ -243,6 +280,10 @@ export default function Vinyl() {
             <Bar value={progress} label="Taking it out of the sleeve" />
           </div>}
           {coming && <div className="loader"><Bar value={room.value} label={view === 'Crates' ? 'Carrying the crates over' : 'Setting up the turntable'} /></div>}
+          {missing && <div className="loader">
+            {spare && <img src={spare.cover} alt={spare.title} />}
+            <p role="status">The {missing === 'deck' ? 'turntable' : 'crates'} didn’t load. <button onClick={() => again(missing)}>Try again</button></p>
+          </div>}
           {mode === 'flat' && spare && ['Jacket', 'Crates', 'Turntable'].includes(view) && <img className="spare" src={spare.cover} alt={spare.title} />}
         </div>
         <div className="pages">
@@ -302,7 +343,7 @@ export default function Vinyl() {
         {compact && !waking && <Sheet {...{ view, flipped, play }} scan={() => setReceipt(true)} flip={setFlipped} go={navigate} shelf={() => { navigate('Crates'); setCrate('shelf'); }} />}
         {compact && view === 'Crates' && mode === '3d' && room.crates && !flicked && !inHand && <p className="hint">Swipe to flip, tap to pull one out</p>}
         {compact && view === 'Insert' && mode === '3d' && !handled && <p className="hint">Drag the sheet to turn it, swipe to flip it</p>}
-        {view === 'Crates' && <Crates {...{ crate, list, sort, failed, browse, play, playing }} pulled={inHand} deck={() => navigate('Turntable')} index={index[crate]}
+        {view === 'Crates' && <Crates {...{ crate, list, sort, failed, browse, play, playing }} again={() => { setFailed(false); setAsks(n => n + 1); }} pulled={inHand} deck={() => navigate('Turntable')} index={index[crate]}
           setCrate={c => { setCrate(c); setPulled(false); }} pull={setPulled}
           setSort={s => { setSort(s); setPulled(false); setIndex(now => ({ ...now, shelf: 0 })); }} />}
         {view === 'Turntable' && <Player {...{ deck, motor, setMotor, dispatch, play, sound, hover, shelf, dig, locked }} etching={etched && deck.record ? etching(deck.record, deck.side) : ''} etch={() => setEtched(true)} back={() => show('Crates')} />}
