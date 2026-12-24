@@ -16,8 +16,9 @@ export const analytics = [
 
 export const desk: Release = {
   id: 'desk', crate: 'desk', title: 'Off the Clock', artist: 'Bryan Gan', year: 2026, size: 12,
-  cover: '/vinyl/cover.webp', edge: '#2f3f9f', ink: '#241912', paper: '#ff5725',
-  pressing: { kind: 'solid', colors: ['#0c0c0e'], opacity: 1, name: 'Black' },
+  cover: '/vinyl/cover.webp', edge: '#2f3f9f', ink: '#1b2c86', paper: '#ffedc9',
+  // The sun and the sky off the cover.
+  pressing: { kind: 'burst', colors: ['#1f37bd', '#ff6a30', '#15206f'], opacity: 1, name: 'Cobalt with sunset burst' },
   sides: [{
     name: 'A',
     tracks: [

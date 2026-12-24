@@ -9,6 +9,7 @@ import { ownedBy, Player, Swatch } from './Player';
 import { Sheet, useCompact } from './Sheet';
 import { createSound } from './sound';
 import type { Stage, StageEvent } from './stage';
+import { cut, pace, type Motor } from './motor';
 import { durations, idle, transport } from './transport';
 import type { Ref, Release, View } from './types';
 
@@ -37,6 +38,7 @@ export default function Vinyl() {
   const [failed, setFailed] = useState(false);
   const [hover, setHover] = useState<number | null>(null);
   const [deck, dispatch] = useReducer(transport, idle);
+  const [motor, setMotor] = useState<Motor>({ on: true, rpm: 33, tempo: 0 });
   const [sound, setSound] = useState(false);
   const [mode, setMode] = useState<'loading' | '3d' | 'flat'>('loading');
   const [progress, setProgress] = useState(12);
@@ -67,6 +69,8 @@ export default function Vinyl() {
     window.scrollTo({ top: 0, behavior: 'instant' });
   }
   function play(to: Ref) {
+    // A new record starts at its own speed. The fader stays where it was left.
+    setMotor(m => ({ ...m, on: true, rpm: to.record.id === (deck.want?.record ?? deck.record)?.id ? m.rpm : cut(to.record) }));
     dispatch({ type: 'play', to });
     show('Turntable');
   }
@@ -101,6 +105,10 @@ export default function Vinyl() {
       case 'pull': return playing ? navigate('Turntable') : setPulled(true);
       case 'putback': return setPulled(false);
       case 'play': return play(at(list[index[crate]]));
+      case 'turn': setHandled(true); return navigate(view === 'Jacket' ? 'Tracklist' : 'Jacket');
+      case 'power': return setMotor(m => ({ ...m, on: !m.on }));
+      case 'rpm': return setMotor(m => ({ ...m, on: true, rpm: e.rpm }));
+      case 'tempo': return setMotor(m => ({ ...m, tempo: e.tempo }));
       case 'again': return setRestarts(n => n + 1);
       case 'handled': return setHandled(true);
       case 'flip': return setFlipped(e.on);
@@ -111,7 +119,7 @@ export default function Vinyl() {
       case 'cue': return deck.record && play(at(deck.record, deck.side, e.track));
     }
   };
-  const state = { view, open, flipped, crate, index: index[crate], pulled: inHand, live: liveRecords, shelf, desk, deck };
+  const state = { view, open, flipped, crate, index: index[crate], pulled: inHand, live: liveRecords, shelf, desk, deck, motor };
   const latest = useRef(state);
   latest.current = state;
   useEffect(() => { stage.current?.set(latest.current); });
@@ -176,6 +184,7 @@ export default function Vinyl() {
     if (!sound || deck.phase !== 'playing') return audio.current?.stop();
     audio.current?.start(deck.record!.crate === 'desk' ? deck.track : null);
   }, [sound, deck.phase, deck.record, deck.track]);
+  useEffect(() => audio.current?.setRate(pace(motor, deck.record)), [sound, motor, deck.record]);
 
   function keys(e: KeyboardEvent) {
     if (document.querySelector('dialog[open]') || e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement) return;
@@ -275,16 +284,17 @@ export default function Vinyl() {
         </div>
         {compact && !waking && <Sheet {...{ view, flipped, play }} flip={setFlipped} go={navigate} shelf={() => { navigate('Crates'); setCrate('shelf'); }} />}
         {compact && view === 'Crates' && mode === '3d' && room.crates && !flicked && !inHand && <p className="hint">Swipe to flip, tap to pull one out</p>}
-        {compact && view === 'Insert' && mode === '3d' && !handled && <p className="hint">Drag the sheet to move it, swipe to flip it</p>}
+        {compact && view === 'Insert' && mode === '3d' && !handled && <p className="hint">Drag the sheet to turn it, swipe to flip it</p>}
         {view === 'Crates' && <Crates {...{ crate, list, sort, failed, browse, play, playing }} pulled={inHand} deck={() => navigate('Turntable')} index={index[crate]}
           setCrate={c => { setCrate(c); setPulled(false); }} pull={setPulled}
           setSort={s => { setSort(s); setPulled(false); setIndex(now => ({ ...now, shelf: 0 })); }} />}
-        {view === 'Turntable' && <Player {...{ deck, dispatch, play, sound, hover, shelf, dig }} back={() => show('Crates')} />}
+        {view === 'Turntable' && <Player {...{ deck, motor, setMotor, dispatch, play, sound, hover, shelf, dig }} back={() => show('Crates')} />}
         {view === 'Jacket' && <div className="guide">
           <button onClick={() => play(at(desk))}>Play the record</button>
           <button onClick={() => navigate('Crates')}>Dig through the crates</button>
+          {mode === '3d' && !compact && !handled && <span className="far">or drag it round</span>}
         </div>}
-        {view === 'Insert' && !compact && <div className="guide"><button onClick={() => setFlipped(!flipped)}>{flipped ? 'Flip to credits' : 'Flip to listening history'}</button>{mode === '3d' && !handled && <span>or flick it, and drag to move it</span>}</div>}
+        {view === 'Insert' && !compact && <div className="guide"><button onClick={() => setFlipped(!flipped)}>{flipped ? 'Flip to credits' : 'Flip to listening history'}</button>{mode === '3d' && !handled && <span>or drag it round</span>}</div>}
       </main>
       <footer>
         <nav aria-label="Explore the album">

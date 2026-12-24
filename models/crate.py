@@ -95,6 +95,6 @@ for l in [l for l in crate.data.uv_layers if l.name != 'bake']: crate.data.uv_la
 bpy.data.objects['StencilLive'].hide_render = False
 bpy.ops.file.pack_all()
 bpy.ops.wm.save_as_mainfile(filepath=ROOT + '/models/crate.blend')
-export(ROOT + '/public/vinyl/models/crate.glb')
+export(ROOT + '/models/crate.glb')
 if '--' in sys.argv:
     render(sys.argv[-1], (2.6, -8.5, 5.4), (0, 0, .9))

@@ -9,6 +9,12 @@ export function createSound() {
   let timer: number | undefined;
   let voice: GainNode | undefined;
   let crackle: AudioBufferSourceNode | undefined;
+  // How fast the platter turns, where 1 is the speed the record was cut at. It
+  // bends the pitch of everything already sounding, in cents.
+  let rate = 1, target = 1;
+  const bend = context.createConstantSource();
+  bend.offset.value = 0;
+  bend.start();
 
   function stop() {
     window.clearInterval(timer);
@@ -32,6 +38,16 @@ export function createSound() {
     for (let i = 0; i < 90; i++) samples[from + i] += (Math.random() - .5) * level * Math.exp(-i / 14);
   }
 
+  // Follows the platter as it gets up to speed or coasts to a stop.
+  function follow(seconds: number) {
+    rate += (target - rate) * (1 - Math.exp(-seconds / (target ? .3 : .42)));
+    if (Math.abs(target - rate) < .004) rate = target;
+    const now = context.currentTime, slow = Math.max(.02, rate);
+    bend.offset.setTargetAtTime(1200 * Math.log2(slow), now, .02);
+    crackle?.playbackRate.setTargetAtTime(slow, now, .02);
+    voice?.gain.setTargetAtTime(Math.min(1, rate * 4), now, .02);
+  }
+
   function start(song: number | null) {
     stop();
     void context.resume();
@@ -43,15 +59,19 @@ export function createSound() {
     crackle.loop = true;
     crackle.connect(output);
     crackle.start();
-    if (song === null) return;
+    let last = context.currentTime;
+    const tick = () => { const seconds = context.currentTime - last; last += seconds; follow(seconds); return seconds; };
+    tick();
+    if (song === null) { timer = window.setInterval(tick, 40); return; }
     const cut = song;
     const beat = 60 / [86, 78, 94, 82, 74, 90][cut];
     const chords = [
       [41, 57, 60, 64, 67], [40, 55, 59, 62, 67],
       [38, 53, 57, 60, 64], [36, 52, 55, 59, 62],
     ];
-    let bar = 0;
-    let next = context.currentTime + 0.04;
+    // Notes wait in the groove, by the beat they fall on, for the needle to reach them.
+    let bar = 0, needle = -.06;
+    let groove: { on: number; pitch: number; length: number; level: number }[] = [];
 
     function note(pitch: number, at: number, length: number, level: number) {
       const osc = context.createOscillator();
@@ -61,27 +81,33 @@ export function createSound() {
       gain.gain.setValueAtTime(0, at);
       gain.gain.linearRampToValueAtTime(level, at + 0.02);
       gain.gain.exponentialRampToValueAtTime(0.0001, at + length);
+      bend.connect(osc.detune);
+      osc.onended = () => { bend.disconnect(osc.detune); gain.disconnect(); };
       osc.connect(gain).connect(output);
       osc.start(at);
       osc.stop(at + length);
     }
 
     function schedule() {
-      if (next > context.currentTime + 0.15) return;
-      next = Math.max(next, context.currentTime);
-      const [bass, ...keys] = chords[(bar + cut) % chords.length];
-      note(bass, next, beat * 3, 0.8);
-      note(bass + 7, next + beat * 2.5, beat * 1.5, 0.45);
-      keys.forEach((key, i) => note(key, next + i * 0.035, beat * 4, 0.27));
-      [1.5, 2, 3.5].forEach((step, i) => {
-        note(keys[(i + cut + bar) % 4] + 12, next + beat * step, beat * 1.4, 0.18);
-      });
-      bar++;
-      next += beat * 4;
+      needle += tick() * rate / beat;
+      if (needle > bar * 4 - 1) {
+        const [bass, ...keys] = chords[(bar + cut) % chords.length], from = bar * 4;
+        groove.push({ on: from, pitch: bass, length: 3, level: .8 }, { on: from + 2.5, pitch: bass + 7, length: 1.5, level: .45 },
+          ...keys.map((pitch, i) => ({ on: from + i * .035 / beat, pitch, length: 4, level: .27 })),
+          ...[1.5, 2, 3.5].map((step, i) => ({ on: from + step, pitch: keys[(i + cut + bar) % 4] + 12, length: 1.4, level: .18 })));
+        bar++;
+      }
+      if (rate < .05) return;
+      const ahead = .12 * rate / beat;
+      for (const n of groove) if (n.on < needle + ahead) note(n.pitch, context.currentTime + Math.max(0, n.on - needle) * beat / rate, n.length * beat / rate, n.level);
+      groove = groove.filter(n => n.on >= needle + ahead);
     }
     schedule();
-    timer = window.setInterval(schedule, 80);
+    timer = window.setInterval(schedule, 40);
   }
 
-  return { start, stop, close() { stop(); void context.close(); } };
+  // With nothing playing there is nothing to slow down, so it is simply set.
+  function setRate(to: number) { target = to; if (!voice) rate = to; }
+
+  return { start, stop, setRate, close() { stop(); void context.close(); } };
 }

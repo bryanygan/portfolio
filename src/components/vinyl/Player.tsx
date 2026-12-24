@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState, type Dispatch } from 'react';
+import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react';
 import { useArrival } from './arrival';
 import { Clip } from './Clip';
 import { Grip } from './Sheet';
 import { LuArrowUpRight, LuCheck, LuLink, LuPause, LuPlay, LuSkipBack, LuSkipForward, LuVideo, LuX } from 'react-icons/lu';
 import { at, cue, sets, videos } from './catalog';
+import { pace, percent, RANGE, tempo, type Motor } from './motor';
 import type { Action, Deck } from './transport';
 import type { LiveTrack, Ref, Release, Track } from './types';
 
@@ -18,10 +19,10 @@ export function Swatch({ record }: { record: Release }) {
   return <i className="swatch" aria-hidden="true" style={{ background: `conic-gradient(${a}, ${b}, ${a}, ${c}, ${a})`, opacity: Math.max(.6, opacity) }} />;
 }
 
-function Footage({ track, playing, sound }: { track: LiveTrack; playing: boolean; sound: boolean }) {
+function Footage({ track, playing, sound, rate }: { track: LiveTrack; playing: boolean; sound: boolean; rate: number }) {
   return (
     <figure className="footage">
-      <Clip src={`${videos}/vinyl/live/${track.clip}.mp4`} poster={`/vinyl/live/${track.clip}.webp`} label={`${track.title} on stage`} {...{ playing, sound }} />
+      <Clip src={`${videos}/vinyl/live/${track.clip}.mp4`} poster={`/vinyl/live/${track.clip}.webp`} label={`${track.title} on stage`} {...{ playing, sound, rate }} />
       <figcaption>Filmed by me</figcaption>
     </figure>
   );
@@ -38,7 +39,7 @@ function Share({ id }: { id: string }) {
     {copied ? <LuCheck /> : <LuLink />}<span role="status">{copied ? 'Copied' : 'Copy link'}</span></button>;
 }
 
-function Notes({ track, id, playing, sound, owned, dig, play }: { track: Track; id: string; playing: boolean; sound: boolean; owned: number; dig: () => void; play: (to: Ref) => void }) {
+function Notes({ track, id, playing, sound, rate, owned, dig, play }: { track: Track; id: string; playing: boolean; sound: boolean; rate: number; owned: number; dig: () => void; play: (to: Ref) => void }) {
   if ('story' in track) return (
     <>
       <p>{track.story}</p>
@@ -49,7 +50,7 @@ function Notes({ track, id, playing, sound, owned, dig, play }: { track: Track; 
   const { post } = track, others = sets.filter(s => s.track.title === track.title && s.track.date !== track.date);
   return (
     <div className="live-cut" data-bare={!track.clip} data-wide={track.wide}>
-      {track.clip && <Footage key={track.clip} {...{ track, playing, sound }} />}
+      {track.clip && <Footage key={track.clip} {...{ track, playing, sound, rate }} />}
       <div className="facts">
         <p><b>{day(track.date)}</b>{track.venue && <>{track.venue}<br /></>}{track.city}</p>
         {track.start ? <p>Scheduled for {clock(track.start)}{track.stage && (track.stage === 'The Grove' ? ' at The Grove' : ` on the ${track.stage} stage`)}</p> : track.tour && <p>{track.tour}</p>}
@@ -68,7 +69,7 @@ function Notes({ track, id, playing, sound, owned, dig, play }: { track: Track; 
 }
 
 interface Props {
-  deck: Deck; dispatch: Dispatch<Action>; play: (to: Ref) => void; sound: boolean; hover: number | null;
+  deck: Deck; motor: Motor; setMotor: Dispatch<SetStateAction<Motor>>; dispatch: Dispatch<Action>; play: (to: Ref) => void; sound: boolean; hover: number | null;
   shelf: Release[]; dig: (artist: string) => void; back: () => void;
 }
 export const ownedBy = (shelf: Release[], artist: string) => {
@@ -76,7 +77,7 @@ export const ownedBy = (shelf: Release[], artist: string) => {
   return shelf.filter(r => r.artist.toLowerCase().split(/, | & | hosted by | with /).includes(name));
 };
 
-export function Player({ deck, dispatch, play, sound, hover, shelf, dig, back }: Props) {
+export function Player({ deck, motor, setMotor, dispatch, play, sound, hover, shelf, dig, back }: Props) {
   const list = useRef<HTMLOListElement>(null);
   const panel = useArrival('deck');
   const want = deck.want;
@@ -88,7 +89,7 @@ export function Player({ deck, dispatch, play, sound, hover, shelf, dig, back }:
   }, [record, side, index]);
   if (!record) return null;
   const { tracks } = record.sides[side], track = tracks[index];
-  const playing = deck.phase === 'playing', paused = deck.phase === 'raised';
+  const playing = deck.phase === 'playing', raised = deck.phase === 'raised', paused = raised || (playing && !motor.on);
   const flat = record.sides.flatMap((s, i) => s.tracks.map((_, j) => at(record, i, j)));
   const spot = flat.findIndex(f => f.side === side && f.track === index);
   const step = (by: number) => play(flat[(spot + by + flat.length) % flat.length]);
@@ -104,17 +105,25 @@ export function Player({ deck, dispatch, play, sound, hover, shelf, dig, back }:
       <div className="song" aria-live="polite">
         <h2>{track.title}</h2>
         {record.crate === 'shelf' && <p className="by">{record.artist}</p>}
-        <Notes {...{ track, playing, sound, play }} id={cue(at(record, side, index))} owned={'date' in track ? ownedBy(shelf, track.title).length : 0} dig={() => dig(track.title)} />
+        <Notes {...{ track, playing, sound, play }} rate={pace(motor, record)} id={cue(at(record, side, index))} owned={'date' in track ? ownedBy(shelf, track.title).length : 0} dig={() => dig(track.title)} />
       </div>
       <div className="transport">
         <button className="icon" aria-label="Previous track" onClick={() => step(-1)}><LuSkipBack /></button>
-        <button className="icon main" aria-label={playing ? 'Pause' : 'Play'} disabled={!playing && !paused} onClick={() => dispatch({ type: 'toggle' })}>
+        <button className="icon main" aria-label={playing && !paused ? 'Pause' : 'Play'} disabled={!playing && !paused}
+          onClick={() => { if (paused) setMotor(m => ({ ...m, on: true })); if (raised || !paused) dispatch({ type: 'toggle' }); }}>
           {paused ? <LuPlay /> : <LuPause />}
         </button>
         <button className="icon" aria-label="Next track" onClick={() => step(1)}><LuSkipForward /></button>
         {record.sides.length > 1 && <div className="sides" role="group" aria-label="Side">
           {record.sides.map((s, i) => <button key={s.name} aria-pressed={i === side} aria-label={'Side ' + s.name} onClick={() => i !== side && play(at(record, i))}>{s.name}</button>)}
         </div>}
+      </div>
+      <div className="speed">
+        <div className="sides" role="group" aria-label="Speed">
+          {([33, 45] as const).map(rpm => <button key={rpm} aria-pressed={motor.rpm === rpm} aria-label={rpm === 33 ? '33⅓ rpm' : '45 rpm'} onClick={() => setMotor(m => ({ ...m, on: true, rpm }))}>{rpm}</button>)}
+        </div>
+        <label><span>Tempo</span><input type="range" min={-RANGE} max={RANGE} step={.1} value={motor.tempo} aria-valuetext={percent(motor.tempo)} onChange={e => { const v = tempo(+e.target.value); setMotor(m => ({ ...m, tempo: v })); }} /></label>
+        <button aria-label={'Tempo ' + percent(motor.tempo) + ', reset'} disabled={!motor.tempo} onClick={() => setMotor(m => ({ ...m, tempo: 0 }))}>{percent(motor.tempo)}</button>
       </div>
       <ol className="tracks" ref={list} tabIndex={-1}>
         {tracks.map((t, i) => (

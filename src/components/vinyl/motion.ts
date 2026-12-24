@@ -23,7 +23,7 @@ export const pose = (x: number, y: number, z: number, rx = 0, ry = 0, rz = 0): P
 export class PoseGlide {
   private p = new T.Vector3();
   private q = new T.Quaternion();
-  constructor(private object: T.Object3D, start: Pose, private tau = .15) { this.jump(start); }
+  constructor(private object: T.Object3D, start: Pose, public tau = .15) { this.jump(start); }
   step(to: Pose, dt: number) {
     const k = 1 - Math.exp(-dt / this.tau), o = this.object;
     this.p.lerp(to.p, k); this.q.slerp(to.q, k);

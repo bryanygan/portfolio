@@ -3,11 +3,12 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { ACROSS, createCrate, SLEEVE } from './crate';
 import { card, crease } from './crease';
-import { liveSheet } from './catalog';
+import { desk as own, liveSheet } from './catalog';
 import { createDisc, labelArt } from './disc';
-import { edgeAt, keep, reach, released, SHEET, turnAt, type Way } from './gesture';
+import { settle, SHEET, TILT } from './gesture';
 import { armYaw, grooveRadius, nearestGroove } from './grooves';
 import { Glide, PoseGlide, pose, span, type Pose } from './motion';
+import { percent, tempo, turns, type Control, type Motor } from './motor';
 import { durations, type Deck } from './transport';
 import type { Release, View } from './types';
 
@@ -15,14 +16,15 @@ export interface StageState {
   view: View; open: boolean; flipped: boolean;
   crate: 'live' | 'shelf'; index: number; pulled: boolean;
   live: Release[]; shelf: Release[]; desk: Release;
-  deck: Deck;
+  deck: Deck; motor: Motor;
 }
 export type StageEvent =
   | { type: 'open' } | { type: 'insert' } | { type: 'desk' }
   | { type: 'browse'; index: number } | { type: 'nudge'; by: number } | { type: 'pull' } | { type: 'putback' } | { type: 'play' }
   | { type: 'progress'; value: number } | { type: 'arrived'; what: 'crates' | 'deck' } | { type: 'failed' }
   | { type: 'cue'; track: number } | { type: 'hover'; track: number | null }
-  | { type: 'handled' } | { type: 'again' } | { type: 'flip'; on: boolean };
+  | { type: 'power' } | { type: 'rpm'; rpm: 33 | 45 } | { type: 'tempo'; tempo: number }
+  | { type: 'handled' } | { type: 'again' } | { type: 'flip'; on: boolean } | { type: 'turn' };
 interface Page { el: HTMLElement; name: string; object: T.Object3D; back?: boolean; z: number }
 type Station = 'home' | 'live' | 'shelf' | 'deck';
 
@@ -34,6 +36,10 @@ const CLEAR = 5.1;
 const EDGE = 3.3;
 // Nearer in than this, the insert and the disc are out of sight in their pocket.
 const TUCKED = .075;
+// Where a hand can work the turntable, as x and z on its top plate, and how far
+// the fader slides for one percent.
+const KEYS = [['power', -2.02, 1.52, .23], [33, -1.66, 1.665, .12], [45, -1.42, 1.665, .12]] as const;
+const FADER = { x: 1.93, z: .5, step: .078 };
 const FOV = 26;
 
 export async function mount(canvas: HTMLCanvasElement, emit: (e: StageEvent) => void) {
@@ -164,6 +170,7 @@ export async function mount(canvas: HTMLCanvasElement, emit: (e: StageEvent) => 
   ink.fillStyle = '#fff'; ink.fillRect(0, 0, 32, 1);
   ink.fillStyle = '#15110d'; ink.fillRect(7, 0, 18, 1);
   const opening = prepare(new T.CanvasTexture(slotted));
+  (backBoard.material as T.Material[])[0] = paper('#22307c', opening);
 
   // --- The record that is out of the crate, and the one on the deck.
   function createPackage(parent: T.Object3D) {
@@ -209,6 +216,9 @@ export async function mount(canvas: HTMLCanvasElement, emit: (e: StageEvent) => 
   const arrived: Record<Station, boolean> = { home: true, live: false, shelf: false, deck: false };
   let gone = false;
   let platter = new T.Object3D(), arm = new T.Object3D(), lift = new T.Object3D(), lamp: T.MeshStandardMaterial | null = null;
+  // The parts of the deck that move under a finger.
+  const knobs = new Map<Control, { part: T.Object3D; paint: T.MeshStandardMaterial[]; press: Glide; glow: Glide; until: number }>();
+  const lights = new Map<33 | 45, T.MeshStandardMaterial>();
   const ring = new T.Mesh(new T.RingGeometry(.992, 1, 160), new T.MeshBasicMaterial({ color: 0xff7a3c, transparent: true, opacity: .9, depthWrite: false }));
   ring.rotation.x = -Math.PI / 2;
   ring.position.set(SPIN.x, DISC_Y + .02, SPIN.z);
@@ -288,6 +298,22 @@ export async function mount(canvas: HTMLCanvasElement, emit: (e: StageEvent) => 
         }
       });
       platter = part('Platter'); arm = part('ArmYaw'); lift = part('ArmLift');
+      for (const [name, control] of [['StartStop', 'power'], ['Key33', 33], ['Key45', 45], ['Fader', 'tempo']] as const) {
+        const paint: T.MeshStandardMaterial[] = [];
+        part(name).traverse(o => {
+          if (!(o instanceof T.Mesh)) return;
+          o.material = o.material.clone();
+          o.material.emissive.set('#fff1d8');
+          o.material.emissiveIntensity = 0;
+          paint.push(o.material);
+        });
+        knobs.set(control, { part: part(name), paint, press: new Glide(0, .035), glow: new Glide(0, .07), until: 0 });
+      }
+      for (const n of [33, 45] as const) {
+        const led = part('Led' + n) as T.Mesh<T.BufferGeometry, T.MeshStandardMaterial>;
+        lights.set(n, led.material = led.material.clone());
+        led.material.color.set('#3a0d06');
+      }
       lamp = (part('Lamp') as T.Mesh<T.BufferGeometry, T.MeshStandardMaterial>).material;
       roots.deck.add(deck);
       await settle(roots.deck);
@@ -333,25 +359,25 @@ export async function mount(canvas: HTMLCanvasElement, emit: (e: StageEvent) => 
   const jacketGlide = new PoseGlide(jacket, pose(0, 1.7, 0, -.05, -.3), .17);
   const heldSleeve = new PoseGlide(held.sleeve, pose(0, 0, 0), .1), heldSlip = new Glide(0, .12);
   const nowSleeve = new PoseGlide(now.sleeve, pose(0, 0, 0), .15);
-  const cover1 = new Glide(0, .19), yaw = new Glide(0, .13), raise = new Glide(0, .08), speed = new Glide(0, .3), slip = new Glide(.42, .13);
+  const cover1 = new Glide(0, .19), yaw = new Glide(0, .13), raise = new Glide(0, .08), speed = new Glide(0, .3), fader = new Glide(0, .04), slip = new Glide(.42, .13);
   const drawn = new Glide(0, .2), peek = new Glide(.66, .13), turned = new Glide(0, .15), pull = new Glide(0, .12), swing = new Glide(0, .06);
   let started = false;
 
-  // Deep in the back board while put away or the gatefold is open, and between
-  // the covers once it peeks out.
-  const ownZ = () => -.044 + .033 * span(slip.value, 0, .6) * (1 - span(-cover1.value, .06, .3));
+  // The record lives in a pocket inside the right-hand half, so it only shows
+  // where it sticks out. The insert is in there too, just in front of it.
+  const POCKET = -.036;
   // Hover: what the mouse is over, by name, and which sleeve if it is one.
   let hover = '', over = -1, mouse: { clientX: number; clientY: number; target: EventTarget | null } | null = null, calm = false, stale = true;
   const tip = root.querySelector<HTMLElement>('.tip')!;
-  const near = { cover: new Glide(0, .07), held: new Glide(0, .07), sheet: new Glide(0, .07), edge: new Glide(0, .07) };
+  const near = { cover: new Glide(0, .07), held: new Glide(0, .07), sheet: new Glide(0, .07) };
 
-  // The insert in the hand. `rest` is where it lies, off centre, and `faces`
-  // counts half turns, so it can go on turning the same way for ever.
-  let grab: { id: number; edge: Way; x: number; y: number; at: number; spot: { x: number; y: number }; start: { x: number; y: number }; from: { x: number; y: number }; home: { x: number; y: number }; moved: boolean; turning: Way; to: number; last: number; lastX: number; speed: number } | null = null;
-  let rest = { x: 0, y: 0 }, limit = { x: 0, y: 0 }, faces = 0, way: 1 | -1 = 1, dragged = false;
-  // Where on the sheet it is held: it leans about that point.
-  const pivot = new T.Vector3();
-  const away = { x: new Glide(0, .1), y: new Glide(0, .1), leanX: new Glide(0, .07), leanY: new Glide(0, .07) }, was = { x: 0, y: 0 };
+  // The insert or the jacket in the hand. `faces` counts half turns, so it can go on turning
+  // the same way for ever, and `spun` is how far a drag has it off its rest.
+  let grab: { id: number; x: number; y: number; moved: boolean; last: number; lastX: number; speed: number } | null = null;
+  let faces = 0, way: 1 | -1 = 1, dragged = false, spun = 0, toTilt = 0, perPixel = .006;
+  const tilt = new Glide(0, .07);
+  // The turntable's fader or key under the finger.
+  let slide: { id: number; off: number } | null = null, pressing: Control | null = null;
 
   const facing = new T.Quaternion().setFromEuler(new T.Euler(Math.PI / 2, 0, 0));
   // Place something on the plane of a sleeve, `out` along its own axes.
@@ -523,7 +549,7 @@ export async function mount(canvas: HTMLCanvasElement, emit: (e: StageEvent) => 
     else if (recalled && station === 'deck') {
       const middle = beside(jacket, 0, 0, -.023).p;
       const out = handOver(ownDisc.group, jacket, .023, time);
-      origin = { sleeve: { p: middle.setX(middle.x + spot('home')), q: jacket.quaternion.clone() }, slip: out, roll: -.45, z: ownZ() + .023 };
+      origin = { sleeve: { p: middle.setX(middle.x + spot('home')), q: jacket.quaternion.clone() }, slip: out, roll: -.45, z: POCKET + .023 };
       taken = onstage.has('home');
       recalled = false;
       // The trip to the deck starts over, from wherever it got to.
@@ -533,43 +559,35 @@ export async function mount(canvas: HTMLCanvasElement, emit: (e: StageEvent) => 
     const reading = view === 'Insert' || (taken && drawn.value > .3);
     // One thing at a time: the insert goes back before the jacket turns or opens.
     const waiting = !reading && drawn.value > .05;
-    // It comes back to the middle before the jacket does.
-    const strayed = view !== 'Insert' && !taken && drawn.value > .5 && Math.hypot(away.x.value, away.y.value) > .06;
-    const J = view === 'Insert' || strayed ? pose(-4.6, 1.6, -3.4, -.05, .5)
+    const J = view === 'Insert' ? pose(-4.6, 1.6, -3.4, -.05, .5)
       : view === 'Tracklist' && !waiting ? pose(0, 1.72, .4, 0, Math.PI) : view === 'Gatefold' && !waiting ? pose(SLEEVE / 2, 1.68, 0, -.05, 0)
       : pose(-.62, SLEEVE / 2 + .1, 0, -.07, -.2, .035);
+    // Turned by hand it follows closely, about its middle.
+    if (view === 'Jacket' || view === 'Tracklist') {
+      J.q = pose(0, 0, 0, toTilt).q.multiply(pose(0, 0, 0, 0, spun).q).multiply(J.q);
+      perPixel = Math.PI * 2 * Math.tan(FOV * Math.PI / 360) * shot.dist / height / SLEEVE;
+    }
+    jacketGlide.tau = grab?.moved && view !== 'Insert' ? .035 : .17;
     go(jacketGlide.step(J, dt));
     const stir = (name: string, by: number) => hover === name && !reduced.matches ? by : 0;
     for (const name of ['cover', 'held', 'sheet'] as const) go(near[name].step(stir(name, 1), dt));
-    go(near.edge.step(stir('edge', over), dt));
     go(cover1.step(view === 'Gatefold' && !waiting ? -Math.PI * .985 : out ? -.05 : 0, dt));
     hinge.rotation.y = cover1.value - .09 * near.cover.value;
     flex(-hinge.rotation.y, Math.max(span(peek.value, 0, TUCKED), span(slip.value, 0, TUCKED)));
     // The spine sinks to the bottom of the gutter as the covers lie flat.
     spine.position.z = -.022 - .075 * T.MathUtils.smoothstep(-hinge.rotation.y, Math.PI * .5, Math.PI * .97);
     const ready = Math.abs(cover1.value) < .2 && new T.Vector3(0, 0, 1).applyQuaternion(jacket.quaternion).z > .75;
-    go(drawn.step((reading || strayed) && (drawn.value > .01 || ready) ? 1 : 0, dt));
+    go(drawn.step(reading && (drawn.value > .01 || ready) ? 1 : 0, dt));
     go(peek.step(home ? (out ? 1 : .66) + stir('insert', .13) : 0, dt));
-    turned.tau = grab?.turning ? .025 : .15;
-    go(turned.step(faces * Math.PI + (grab?.turning ? grab.turning * turnAt(grab.spot.x, grab.to) : 0), dt));
-    if (view === 'Insert') {
-      const unit = 2 * Math.tan(FOV * Math.PI / 360) * (shot.dist - .2) / height;
-      limit = { x: reach(free.width * unit), y: reach(free.height * unit) };
-      rest = { x: keep(rest.x, limit.x), y: keep(rest.y, limit.y) };
-    } else rest = { x: 0, y: 0 };
-    if (grab?.moved && !grab.turning) { away.x.jump(rest.x); away.y.jump(rest.y); }
-    else { go(away.x.step(rest.x, dt)); go(away.y.step(rest.y, dt)); }
-    // It leans into the way it is being moved.
-    const pace = grab?.moved && !grab.turning && !reduced.matches ? .035 / Math.max(.008, gap / 1000) : 0;
-    go(away.leanY.step(keep((away.x.value - was.x) * pace, .16), dt)); go(away.leanX.step(keep((was.y - away.y.value) * pace, .16), dt));
-    was.x = away.x.value; was.y = away.y.value;
+    if (view === 'Insert') perPixel = Math.PI * 2 * Math.tan(FOV * Math.PI / 360) * (shot.dist - .7) / height / SHEET;
+    turned.tau = grab?.moved ? .03 : .15;
+    go(turned.step(faces * Math.PI + (view === 'Insert' ? spun : 0), dt));
+    go(tilt.step(view === 'Insert' ? toTilt : 0, dt));
     // Out through the open edge first, then round to the front.
-    // In front of the disc on the way, so that never shows through it.
-    const slot = beside(jacket, 3.35 * span(drawn.value, 0, .5), peek.value, -.018 + .022 * span(drawn.value, 0, .06) * (1 - span(-cover1.value, .01, .08)));
+    const slot = beside(jacket, 3.35 * span(drawn.value, 0, .5), peek.value, POCKET + .0205);
     slot.q = jacket.quaternion.clone();
-    const front = pose(away.x.value, 1.72 + away.y.value, .7 + .12 * near.sheet.value, 0, turned.value + .16 * near.edge.value), lean = pose(0, 0, 0, away.leanX.value, away.leanY.value).q;
-    front.q.premultiply(lean);
-    front.p.add(pivot).sub(pivot.clone().applyQuaternion(lean));
+    const front = pose(0, 1.72, .7 + .12 * near.sheet.value, 0, turned.value + .07 * near.sheet.value);
+    front.q.premultiply(pose(0, 0, 0, tilt.value).q);
     const round = span(drawn.value, .42, 1);
     slot.p.lerp(front.p, round).z += Math.sin(Math.PI * round) * .7;
     slot.q.slerp(front.q, round);
@@ -580,7 +598,7 @@ export async function mount(canvas: HTMLCanvasElement, emit: (e: StageEvent) => 
     const entering = recalled && handed?.loose && time < handed.at + 380 && !reduced.matches;
     if (entering) busy = true;
     else go(slip.step(home ? (out ? 1.72 : 1.18) + stir('disc', .16) : 0, dt));
-    put(ownDisc.group, beside(jacket, slip.value, home ? .02 : 0, ownZ(), slip.value * -.45));
+    put(ownDisc.group, beside(jacket, slip.value, home ? .02 : 0, POCKET, slip.value * -.45));
     if (recalled) carryOn(ownDisc.group, jacket, time);
     ownDisc.dress(s.desk, 0, null);
     ownDisc.group.scale.setScalar(.99);
@@ -714,7 +732,7 @@ export async function mount(canvas: HTMLCanvasElement, emit: (e: StageEvent) => 
       } else {
         g.position.copy(onPlatter.p); g.quaternion.copy(onPlatter.q);
       }
-      if (phase === 'playing') playedFor += Math.min(.1, gap / 1000); else if (phase !== 'raised') playedFor = 0;
+      if (phase === 'playing') playedFor += Math.min(.1, gap / 1000) * speed.value; else if (phase !== 'raised') playedFor = 0;
       const n = r.sides[deck.side].tracks.length;
       const drift = Math.min(.8, playedFor / 150);
       go(yaw.step(turning ? armYaw(grooveRadius(deck.track + .1 + drift, n, r.size)) : 0, phase === 'playing' ? Math.min(dt, .02) : dt));
@@ -730,11 +748,23 @@ export async function mount(canvas: HTMLCanvasElement, emit: (e: StageEvent) => 
     go(raise.step(airborne ? 1 : 0, dt));
     arm.rotation.y = yaw.value;
     lift.rotation.x = -.115 * raise.value;
-    go(speed.step(turning ? 1 : 0, dt));
-    const rpm = deck.record?.size === 7 ? 45 : 100 / 3;
-    if (!reduced.matches && speed.value > .001) { spin = (spin - dt * speed.value * rpm * Math.PI / 30) % (Math.PI * 2); busy = busy || atDeck; }
+    // The platter gets up to speed, and coasts to a stop.
+    const { motor } = s;
+    speed.tau = motor.on ? .3 : .42;
+    go(speed.step(turning ? turns(motor) / (100 / 3) : 0, dt));
+    go(fader.step(motor.tempo * FADER.step, dt));
+    for (const [name, k] of knobs) {
+      go(k.press.step(name !== 'tempo' && (pressing === name || time < k.until) ? 1 : 0, dt));
+      if (time < k.until) busy = true;
+      go(k.glow.step(pressing === name || hover === 'knob' + name ? 1 : 0, dt));
+      if (name === 'tempo') k.part.position.z = fader.value;
+      else k.part.position.y = (name === 'power' ? -.028 : -.018) * k.press.value;
+      for (const m of k.paint) m.emissiveIntensity = .16 * k.glow.value;
+    }
+    for (const [n, light] of lights) light.emissiveIntensity = motor.on && motor.rpm === n ? 1.4 : 0;
+    if (!reduced.matches && speed.value > .001) { spin = (spin - dt * speed.value * (100 / 3) * Math.PI / 30) % (Math.PI * 2); busy = busy || atDeck; }
     platter.rotation.y = spin;
-    if (lamp) lamp.emissiveIntensity = .15 + speed.value * 2.2;
+    if (lamp) lamp.emissiveIntensity = .15 + Math.min(1, speed.value) * 2.2;
     ring.visible = view === 'Turntable' && hoverTrack !== null && turning;
     if (ring.visible) ring.scale.setScalar(grooveRadius(hoverTrack!, deck.record!.sides[deck.side].tracks.length, deck.record!.size));
 
@@ -801,18 +831,22 @@ export async function mount(canvas: HTMLCanvasElement, emit: (e: StageEvent) => 
     const r = Math.hypot(p.x - spot('deck') - SPIN.x, p.z - SPIN.z), k = d.record.size / 12;
     return r > 1.5 * k || r < .5 * k ? null : nearestGroove(r, d.record.sides[d.side].tracks.length, d.record.size);
   }
-  // Where the pointer is on the plane the insert lies in, from the middle of the view.
-  function onPlane(e: { clientX: number; clientY: number }) {
-    if (state?.view !== 'Insert' || drawn.value < .9) return null;
+  // Where the pointer is on the turntable's top plate.
+  function onPlate(e: { clientX: number; clientY: number }) {
     hit(e, []);
-    const p = ray.ray.intersectPlane(new T.Plane(new T.Vector3(0, 0, 1), -.7), new T.Vector3());
-    return p && { x: p.x - spot('home'), y: p.y - 1.72 };
+    const p = ray.ray.intersectPlane(new T.Plane(new T.Vector3(0, 1, 0), -(DECK_Y + .08)), new T.Vector3());
+    return p && { x: p.x - spot('deck'), z: p.z };
   }
-  // The same from the middle of the sheet, if it is on the sheet at all.
-  function onPaper(e: { clientX: number; clientY: number }) {
-    const at = onPlane(e), p = at && { x: at.x - away.x.value, y: at.y - away.y.value };
-    return p && Math.max(Math.abs(p.x), Math.abs(p.y)) < SHEET / 2 ? p : null;
+  // The key or fader there. Fingers get more room, since the keys are small.
+  function knobAt(e: { clientX: number; clientY: number }, touch = false): Control | null {
+    if (state?.view !== 'Turntable' || !arrived.deck) return null;
+    const p = onPlate(e), pad = touch ? .14 : 0;
+    if (!p) return null;
+    if (Math.abs(p.x - FADER.x) < .19 + pad && Math.abs(p.z - FADER.z) < .78 + pad) return 'tempo';
+    const near = KEYS.filter(([, x, z, r]) => Math.abs(p.x - x) < r + pad && Math.abs(p.z - z) < Math.max(r, .1) + pad);
+    return near.sort((a, b) => Math.abs(p.x - a[1]) - Math.abs(p.x - b[1]))[0]?.[0] ?? null;
   }
+  const onPaper = (e: { clientX: number; clientY: number }) => state?.view === 'Insert' && drawn.value > .9 && !!hit(e, [insert]);
   // The sleeve a click here would act on, and what the click does with it.
   function sleeveAt(e: { clientX: number; clientY: number }) {
     const c = crates[state!.crate], boxes = c.boxes, i = boxes ? c.atRest(() => hit(e, [boxes])?.instanceId) : undefined;
@@ -845,16 +879,25 @@ export async function mount(canvas: HTMLCanvasElement, emit: (e: StageEvent) => 
       cursor = at ? 'pointer' : 'grab';
       if (at && r) { next = 'sleeve'; which = at.index; says = r.id === deck.record?.id && at.act === 'pull' ? 'On the turntable' : at.act === 'pull' ? 'Pull it out' : at.i !== at.index ? 'Next record' : r.title; }
     } else if (view === 'Insert') {
-      const p = onPaper(e);
-      if (p) { which = e.target === canvas ? edgeAt(p.x) : 0; next = which ? 'edge' : 'sheet'; cursor = which ? 'ew-resize' : 'grab'; }
+      if (onPaper(e)) { next = 'sheet'; cursor = 'grab'; }
     } else if (view === 'Turntable') {
-      track = grooveAt(e);
-      cursor = track === null ? 'grab' : 'pointer';
-      if (track !== null) says = deck.record!.sides[deck.side].tracks[track].title;
-    } else cursor = 'default';
+      const knob = knobAt(e), { motor } = state!;
+      if (knob) {
+        next = 'knob' + knob;
+        cursor = knob === 'tempo' ? 'ns-resize' : 'pointer';
+        says = knob === 'power' ? motor.on ? 'Stop the record' : 'Start the record' : knob === 'tempo' ? 'Tempo ' + percent(motor.tempo) : knob === 33 ? '33⅓ rpm' : '45 rpm';
+      } else {
+        track = grooveAt(e);
+        cursor = track === null ? 'grab' : 'pointer';
+        if (track !== null) says = deck.record!.sides[deck.side].tracks[track].title;
+      }
+    } else if (view === 'Tracklist') cursor = 'grab';
     if (track !== hoverTrack) { emit({ type: 'hover', track: hoverTrack = track }); wake(); }
     if (next !== hover || which !== over) { hover = next; over = which; wake(); }
     canvas.style.cursor = cursor;
+    tell(says, e);
+  }
+  function tell(says: string, e: { clientX: number; clientY: number }) {
     tip.toggleAttribute('data-on', !!says);
     if (!says) return;
     if (tip.textContent !== says) tip.textContent = says;
@@ -868,12 +911,10 @@ export async function mount(canvas: HTMLCanvasElement, emit: (e: StageEvent) => 
     if (hover) { hover = ''; over = -1; wake(); }
   }
 
-  // --- The insert, by hand: the middle moves it, an edge turns it, a flick flips it.
-  // A link is part of the paper, never its edge.
+  // --- The insert and the jacket, by hand: they turn with the drag, and over
+  // to the other side once past half way.
   const holdSheet = (e: PointerEvent) => {
-    const p = onPaper(e);
-    if (!p) return;
-    grab = { id: e.pointerId, edge: e.target === canvas ? edgeAt(p.x, e.pointerType === 'touch') : 0, x: e.clientX, y: e.clientY, at: 0, spot: p, start: { x: p.x + away.x.value, y: p.y + away.y.value }, from: { x: 0, y: 0 }, home: { ...rest }, moved: false, turning: 0, to: p.x, last: e.timeStamp, lastX: e.clientX, speed: 0 };
+    if (state!.view !== 'Insert' || onPaper(e)) grab = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false, last: e.timeStamp, lastX: e.clientX, speed: 0 };
   };
   const moveSheet = (e: PointerEvent) => {
     const g = grab!;
@@ -885,44 +926,49 @@ export async function mount(canvas: HTMLCanvasElement, emit: (e: StageEvent) => 
       if (Math.hypot(dx, dy) < 6) return;
       g.moved = dragged = true;
       // Held still first, it only counts from when it set off.
-      g.at = g.last = Math.max(g.last, e.timeStamp - 24);
+      g.last = Math.max(g.last, e.timeStamp - 24);
       canvas.setPointerCapture(g.id);
       unpoint();
-      const still = Math.abs(turned.value - faces * Math.PI) < .25;
-      if (g.edge && still && dx * g.edge > Math.abs(dy)) g.turning = g.edge;
-      // It leans about a new point from here, without shifting.
-      else {
-        const lean = pose(0, 0, 0, away.leanX.value, away.leanY.value).q, next = new T.Vector3(g.spot.x, g.spot.y, 0);
-        const by = pivot.clone().sub(pivot.clone().applyQuaternion(lean)).sub(next).add(next.clone().applyQuaternion(lean));
-        g.from.x = away.x.value + by.x; g.from.y = away.y.value + by.y;
-        pivot.copy(next);
-      }
-      canvas.style.cursor = g.turning ? 'ew-resize' : 'grabbing';
-      emit({ type: 'handled' });
+      canvas.style.cursor = 'grabbing';
+      if (state!.view === 'Insert') emit({ type: 'handled' });
     }
     g.speed = g.speed * .4 + (e.clientX - g.lastX) / Math.max(1, e.timeStamp - g.last) * .6;
     g.last = e.timeStamp; g.lastX = e.clientX;
-    const p = onPlane(e);
-    if (!p) return;
-    if (g.turning) g.to = p.x - away.x.value;
-    else rest = { x: keep(g.from.x + p.x - g.start.x, limit.x), y: keep(g.from.y + p.y - g.start.y, limit.y) };
+    spun = T.MathUtils.clamp(dx * perPixel, -Math.PI, Math.PI);
+    toTilt = T.MathUtils.clamp(dy * .005, -TILT, TILT);
     wake();
   };
-  // Let go. With no event it was interrupted, and goes back to where it was.
+  // Let go. With no event it was interrupted, and swings back.
   function dropSheet(e?: PointerEvent) {
     const g = grab;
     if (!g || (e && e.pointerId !== g.id)) return;
     grab = null;
     if (canvas.hasPointerCapture(g.id)) canvas.releasePointerCapture(g.id);
+    const over = e && g.moved ? settle(spun, e.timeStamp - g.last > 80 ? 0 : g.speed * perPixel) : 0;
+    // The jacket keeps its turn until the view has changed with it.
+    if (over && state!.view !== 'Insert') { toTilt = 0; emit({ type: 'turn' }); }
+    else spun = toTilt = 0;
     wake();
-    if (!g.moved) return;
+    if (!g.moved) {
+      const at = e && state!.view === 'Jacket' && jacketAt(e);
+      if (at) emit({ type: at === 'disc' ? 'desk' : at === 'insert' ? 'insert' : 'open' });
+      return;
+    }
     canvas.style.cursor = 'grab';
     stale = true;
-    const flip = e ? released({ turning: g.turning, from: g.spot.x, to: g.to, dx: e.clientX - g.x, dy: e.clientY - g.y, ms: e.timeStamp - g.at, speed: e.timeStamp - g.last > 80 ? 0 : g.speed }) : 0;
-    if (flip || !e) rest = g.home;
-    if (flip) { way = flip; emit({ type: 'flip', on: !state!.flipped }); }
+    if (over && state!.view === 'Insert') { faces += way = over; emit({ type: 'flip', on: !state!.flipped }); }
   }
-  const drop = () => dropSheet();
+  // --- The turntable's fader, by hand.
+  const moveFader = (e: PointerEvent) => {
+    const p = onPlate(e);
+    if (!p) return;
+    const v = tempo((p.z - slide!.off - FADER.z) / FADER.step);
+    if (v !== state!.motor.tempo) emit({ type: 'tempo', tempo: v });
+    tell('Tempo ' + percent(v), e);
+    wake();
+  };
+  const dropFader = () => { slide = pressing = null; stale = true; unpoint(); wake(); };
+  const drop = () => { dropSheet(); if (slide) dropFader(); if (pressing) { pressing = null; down = null; wake(); } };
   const onBlur = () => { drop(); mouse = null; unpoint(); };
   // Escape lets go of the sheet first, and only then leaves the view.
   const onEscape = (e: KeyboardEvent) => { if (grab?.moved && e.key === 'Escape') { e.stopPropagation(); drop(); } };
@@ -930,7 +976,16 @@ export async function mount(canvas: HTMLCanvasElement, emit: (e: StageEvent) => 
   const onDown = (e: PointerEvent) => {
     dragged = false;
     if (!state || !e.isPrimary || e.button) return;
-    if (state.view === 'Insert') return holdSheet(e);
+    if (['Insert', 'Jacket', 'Tracklist'].includes(state.view)) return holdSheet(e);
+    const knob = knobAt(e, e.pointerType === 'touch');
+    if (knob) { pressing = knob; wake(); }
+    if (knob === 'tempo') {
+      // Taken by the cap it stays under the finger. Elsewhere on the scale it comes to it.
+      const off = onPlate(e)!.z - FADER.z - state.motor.tempo * FADER.step;
+      slide = { id: e.pointerId, off: Math.abs(off) < .13 ? off : 0 };
+      canvas.setPointerCapture(e.pointerId);
+      return moveFader(e);
+    }
     down = { x: e.clientX, y: e.clientY, moved: false, index: state.index, at: e.timeStamp, along: 0, speed: 0 };
     canvas.setPointerCapture(e.pointerId);
   };
@@ -938,10 +993,13 @@ export async function mount(canvas: HTMLCanvasElement, emit: (e: StageEvent) => 
     if (!state) return;
     mouse = e.pointerType === 'touch' ? null : e;
     if (grab) return moveSheet(e);
+    if (slide) return e.pointerId !== slide.id ? undefined : e.buttons === 1 ? moveFader(e) : dropFader();
+    // Sliding off a key lets it up again.
+    if (pressing) { if (knobAt(e, e.pointerType === 'touch') !== pressing) { pressing = null; down = null; wake(); } return; }
     if (down) {
       const dx = e.clientX - down.x, dy = e.clientY - down.y;
       if (!down.moved && Math.hypot(dx, dy) < 6) return;
-      if (!down.moved) { unpoint(); stale = true; if (['Jacket', 'Turntable', 'Crates'].includes(state.view)) canvas.style.cursor = 'grabbing'; }
+      if (!down.moved) { unpoint(); stale = true; if (state.view !== 'Gatefold') canvas.style.cursor = 'grabbing'; }
       down.moved = true;
       if (state.view === 'Crates' && !state.pulled) {
         // Whichever way the drag set off, so a diagonal one doesn't cancel out.
@@ -950,7 +1008,7 @@ export async function mount(canvas: HTMLCanvasElement, emit: (e: StageEvent) => 
         down.speed = down.speed * .6 + (along - down.along) / passed * .4;
         down.at = e.timeStamp; down.along = along;
         flip(down.index, along);
-      } else if (['Jacket', 'Turntable', 'Crates'].includes(state.view)) {
+      } else if (state.view !== 'Gatefold') {
         orbit.toYaw = T.MathUtils.clamp(-dx * .006, -1.2, 1.2);
         orbit.toPitch = T.MathUtils.clamp(dy * .005, -.6, .6);
         wake();
@@ -966,8 +1024,9 @@ export async function mount(canvas: HTMLCanvasElement, emit: (e: StageEvent) => 
   };
   const onUp = (e: PointerEvent) => {
     if (grab) return e.pointerId === grab.id ? dropSheet(e.type === 'pointerup' ? e : undefined) : undefined;
-    const d = down;
-    down = null;
+    if (slide) return e.pointerId === slide.id ? dropFader() : undefined;
+    const d = down, key = pressing;
+    down = pressing = null;
     if (!state || !d) return;
     // Let go and the view swings back.
     orbit.toYaw = orbit.toPitch = 0;
@@ -975,10 +1034,8 @@ export async function mount(canvas: HTMLCanvasElement, emit: (e: StageEvent) => 
     // A flick keeps going for a few more records.
     if (d.moved && e.type === 'pointerup' && state.view === 'Crates' && !state.pulled && e.timeStamp - d.at < 120 && Math.abs(d.speed) > .3) flip(d.index, d.along + d.speed * 170);
     if (d.moved || e.type === 'pointercancel') return;
-    if (state.view === 'Jacket') {
-      const at = jacketAt(e);
-      if (at) emit({ type: at === 'disc' ? 'desk' : at === 'insert' ? 'insert' : 'open' });
-    } else if (state.view === 'Crates') {
+    if (key) return emit(key === 'power' ? { type: 'power' } : { type: 'rpm', rpm: key as 33 | 45 });
+    if (state.view === 'Crates') {
       if (state.pulled) {
         if (!hit(e, [held.sleeve, held.disc.group])) emit({ type: 'putback' });
         // Not on the second half of a double click, while it is still rising.
@@ -1040,15 +1097,20 @@ export async function mount(canvas: HTMLCanvasElement, emit: (e: StageEvent) => 
   resize.observe(canvas);
   resize.observe(root.querySelector('.free')!);
   reduced.addEventListener('change', poke);
-  for (const id of ['desk'] as const) ownDisc.label(labelArt({ id, crate: 'desk', title: 'Off the Clock', paper: '#ff5725', ink: '#241912', sides: [{ name: 'A', tracks: [] }] } as unknown as Release, 0), 0);
+  for (const side of [0, 1] as const) ownDisc.label(labelArt(own, 0), side);
 
   furnish().catch(error => { if (!gone) { console.warn(error); emit({ type: 'failed' }); } });
 
   return {
     set(next: StageState) {
-      if (state?.view !== next.view) { drop(); orbit.toYaw = orbit.toPitch = 0; }
+      if (state?.view !== next.view) { drop(); orbit.toYaw = orbit.toPitch = spun = toTilt = 0; }
       if (state && (['view', 'open', 'crate', 'index', 'pulled', 'flipped'] as const).some(k => state![k] !== next[k])) { unpoint(); stale = true; }
-      if (state?.deck.phase !== next.deck.phase) stale = true;
+      if (state?.deck.phase !== next.deck.phase || state?.motor !== next.motor) stale = true;
+      // A key goes down when it is worked from the panel as well.
+      if (state) for (const key of [state.motor.on !== next.motor.on && 'power', state.motor.rpm !== next.motor.rpm && next.motor.rpm] as const) {
+        const k = key && knobs.get(key);
+        if (k) k.until = performance.now() + 130;
+      }
       // Turn on the way it last went, rather than unwind.
       if (!!(faces & 1) !== (next.view === 'Insert' && next.flipped)) faces += way;
       if (state?.deck.phase !== next.deck.phase || state?.deck.track !== next.deck.track || state?.deck.record !== next.deck.record) {
@@ -1073,7 +1135,7 @@ export async function mount(canvas: HTMLCanvasElement, emit: (e: StageEvent) => 
             held.hide();
           } else if (id === 'desk' && onstage.has('home') && jacket.visible) {
             const middle = beside(jacket, 0, 0, -.023).p;
-            origin = { sleeve: { p: middle.setX(middle.x + spot('home')), q: jacket.quaternion.clone() }, slip: slip.value, roll: -.45, z: ownZ() + .023 };
+            origin = { sleeve: { p: middle.setX(middle.x + spot('home')), q: jacket.quaternion.clone() }, slip: slip.value, roll: -.45, z: POCKET + .023 };
             taken = true;
           }
         }
@@ -1084,7 +1146,7 @@ export async function mount(canvas: HTMLCanvasElement, emit: (e: StageEvent) => 
     page(el: HTMLElement, on: 'back' | 'inside' | 'leaf' | 'credits' | 'rotation') {
       const page = { el, name: on, object: on === 'inside' || on === 'back' ? jacket : on === 'leaf' ? lid : insert, back: on !== 'inside' && on !== 'credits', z: on === 'back' ? .063 : on === 'inside' ? -.008 : on === 'leaf' ? .015 : .006 };
       pages.push(page);
-      if (page.object === insert) {
+      if (page.object === insert || on === 'back') {
         // A press on a link may be the start of a drag, which then isn't a click.
         papers.push(el);
         el.addEventListener('pointerdown', onDown, { signal });

@@ -41,13 +41,16 @@ for x in (-1.9, 1.9):
 
 # Start/stop, speed keys and strobe tower along the front edge.
 B(box(black, (.42, .42, .03), (-2.02, -1.52, .035), .02))
-B(box(alu, (.36, .36, .05), (-2.02, -1.52, .06), .025, 4))
-B(text(white, 'START · STOP', .036, (-2.02, -1.52, .0865)))
+# The keys and the fader move, so each is its own part.
+join([box(alu, (.36, .36, .05), (-2.02, -1.52, .06), .025, 4),
+    text(white, 'START · STOP', .036, (-2.02, -1.52, .0865))], 'StartStop')
 for i, s in enumerate(('33', '45')):
     x = -1.66 + .24 * i
     B(box(black, (.2, .13, .02), (x, -1.665, .035), .01))
-    B(box(alu, (.17, .1, .035), (x, -1.665, .052), .014))
-    B(text(white, s, .06, (x, -1.665, .0705)))
+    join([box(alu, (.17, .1, .035), (x, -1.665, .052), .014),
+        text(white, s, .06, (x, -1.665, .0705))], 'Key' + s)
+    B(cyl(black, .02, .014, (x, -1.54, .034), 24, .004))
+    cyl(led, .013, .012, (x, -1.54, .038), 20, name='Led' + s)
 B(cyl(alu, .13, .2, (-2.05, -1.02, .1), 48, .02))
 B(cyl(black, .1, .03, (-2.05, -1.02, .21), 48, .01))
 
@@ -59,8 +62,8 @@ for i in range(-8, 9):
     B(box(pale, (w, .007, .003), (1.84 - w / 2 + .03, -.5 + i * .078, .0395)))
 for i in (-8, -4, 0, 4, 8):
     B(text(pale, str(abs(i)), .045, (2.035, -.5 + i * .078, .0395)))
-B(box(black, (.2, .13, .09), (1.93, -.5, .08), .02))
-B(box(pale, (.2, .012, .004), (1.93, -.5, .1255)))
+fader = join([box(black, (.2, .13, .09), (1.93, -.5, .08), .02),
+    box(pale, (.2, .012, .004), (1.93, -.5, .1255))], 'Fader')
 
 # Badge.
 B(text(white, 'BG–001', .15, (1.62, -1.5, .0312), align='LEFT'))
@@ -176,15 +179,15 @@ for v in a.data.vertices:
     if abs(v.co.x) < .02 and abs(v.co.y + LENGTH) < .02 and v.co.z < -.27:
         v.co.x *= .15; v.co.y = -LENGTH + (v.co.y + LENGTH) * .15
 
-# Ambient occlusion is baked with the platter in place, arm hidden.
+# Ambient occlusion is baked with the platter in place, the arm and fader hidden.
 def ao(t):
     n = t.nodes.new('ShaderNodeAmbientOcclusion'); n.samples = 24; n.inputs['Distance'].default_value = .9
     return n.outputs['Color'], [n]
-a.hide_render = True
+a.hide_render = fader.hide_render = True
 bake(static, ROOT + '/.tmp/turntable-ao.png', 1024, ao, 48)
-a.hide_render = False
+a.hide_render = fader.hide_render = False
 bpy.ops.wm.save_as_mainfile(filepath=ROOT + '/models/turntable.blend')
-export(ROOT + '/public/vinyl/models/turntable.glb')
+export(ROOT + '/models/turntable.glb')
 print('TRIS', sum(len(p.vertices) - 2 for o in bpy.data.objects if o.type == 'MESH' for p in o.data.polygons))
 if '--' in sys.argv:
     yaw.rotation_euler.z = -.42

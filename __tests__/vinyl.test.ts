@@ -1,10 +1,11 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { artistCount, at, cue, cued, desk, genres, keepsakes, liveRecords, search, sets } from '../src/components/vinyl/catalog';
-import { edgeAt, reach, released, turnAt } from '../src/components/vinyl/gesture';
+import { settle as release } from '../src/components/vinyl/gesture';
 import { armYaw, grooveRadius, nearestGroove, stylusAt } from '../src/components/vinyl/grooves';
+import { cut, pace, percent, tempo } from '../src/components/vinyl/motor';
 import { durations, idle, transport, type Deck } from '../src/components/vinyl/transport';
-import type { LiveTrack } from '../src/components/vinyl/types';
+import type { LiveTrack, Release } from '../src/components/vinyl/types';
 
 const shelf = JSON.parse(readFileSync('public/vinyl/collection.json', 'utf8'));
 const advance = (d: Deck) => transport(d, { type: 'advance' });
@@ -38,37 +39,39 @@ describe('needle geometry', () => {
   });
 });
 
-describe('the insert in the hand', () => {
-  const letGo = (d: Partial<Parameters<typeof released>[0]>) => released({ turning: 0, from: 1.4, to: 1.4, dx: 0, dy: 0, ms: 150, speed: 0, ...d });
-  it('turns from the edges, inward, and moves from the middle', () => {
-    expect([edgeAt(-1.4), edgeAt(0), edgeAt(1.4)]).toEqual([1, 0, -1]);
-    expect([edgeAt(.8), edgeAt(.8, true)]).toEqual([0, -1]);
+describe('the insert and jacket in the hand', () => {
+  it('carries on over once past half way, the way it went', () => {
+    expect([release(1.7, 0), release(-1.7, 0)]).toEqual([1, -1]);
   });
-  it('flips on a quick sideways flick, the way it went', () => {
-    expect(letGo({ dx: 90, dy: 20, speed: 1 })).toBe(1);
-    expect(letGo({ dx: -90, dy: 20, speed: -1 })).toBe(-1);
-    expect(letGo({ turning: -1, to: 1, dx: -60, speed: -1 })).toBe(-1);
+  it('turns over on a flick', () => {
+    expect([release(.6, .003), release(-.6, -.003)]).toEqual([1, -1]);
   });
-  it('never flips on a slow, short, upright or stopped drag', () => {
-    expect(letGo({ dx: 300, ms: 900, speed: 1 })).toBe(0);
-    expect(letGo({ dx: 20, speed: 1 })).toBe(0);
-    expect(letGo({ dx: 60, dy: 90, speed: 1 })).toBe(0);
-    expect(letGo({ dx: 200, speed: 0 })).toBe(0);
+  it('swings back from a small, slow or stopped turn', () => {
+    for (const [angle, speed] of [[0, 0], [1.4, 0], [.3, .001], [0, .004]]) expect(release(angle, speed)).toBe(0);
   });
-  it('completes a turn past a third, unless thrown back', () => {
-    const turn = { turning: -1 as const, dx: -200, ms: 900 };
-    expect(letGo({ ...turn, to: .6 })).toBe(0);
-    expect(letGo({ ...turn, to: .3 })).toBe(-1);
-    expect(letGo({ ...turn, to: .3, speed: 1 })).toBe(0);
+  it('swings back when thrown back', () => {
+    expect(release(1.8, -.004)).toBe(0);
+    expect(release(-1.8, .008)).toBe(0);
   });
-  it('is edge-on half way, and goes no further than face down', () => {
-    expect(turnAt(1.4, 1.4)).toBe(0);
-    expect(turnAt(-1.4, 0)).toBeCloseTo(Math.PI / 2);
-    expect(turnAt(1.4, -9)).toBeCloseTo(Math.PI);
+});
+
+describe('the turntable controls', () => {
+  const seven = { size: 7 } as Release, twelve = { size: 12 } as Release;
+  it('plays each size at its own speed', () => {
+    expect([cut(seven), cut(twelve)]).toEqual([45, 33]);
+    expect(pace({ on: true, rpm: 45, tempo: 0 }, seven)).toBe(1);
+    expect(pace({ on: true, rpm: 33, tempo: 0 }, twelve)).toBe(1);
   });
-  it('keeps most of the sheet where it can be reached', () => {
-    expect(reach(3.3)).toBeCloseTo(1.35);
-    expect(reach(.2)).toBe(0);
+  it('speeds up at 45, and by the tempo on top', () => {
+    expect(pace({ on: true, rpm: 45, tempo: 0 }, twelve)).toBeCloseTo(1.35);
+    expect(pace({ on: true, rpm: 33, tempo: -8 }, twelve)).toBeCloseTo(.92);
+  });
+  it('stands still when stopped', () => {
+    expect(pace({ on: false, rpm: 45, tempo: 8 }, twelve)).toBe(0);
+  });
+  it('keeps the fader on its scale, with a notch at zero', () => {
+    expect([tempo(12), tempo(-12), tempo(.3), tempo(2.46)]).toEqual([8, -8, 0, 2.5]);
+    expect([percent(2.5), percent(0), percent(-3)]).toEqual(['+2.5%', '0.0%', '−3.0%']);
   });
 });
 
