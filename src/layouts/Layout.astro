@@ -14,7 +14,7 @@ interface Props {
 
 const {
 	title,
-	description = 'Front-end Developer Portfolio',
+	description = 'Portfolio of Bryan Gan, a Drexel University student focused on IT, systems administration, and cybersecurity.',
 	// /bots.html and /bots/ are both /bots.
 	canonicalUrl = Astro.url.pathname.replace(/(?:\/index)?\.html$|\/$/, '') || '/',
 	ogImage,
@@ -89,14 +89,9 @@ const fullCanonicalUrl = `${siteUrl}${canonicalUrl}`;
 		<title>{title}</title>
 		
 		<!-- Structured Data -->
-		<StructuredData 
-			type="person"
-			title={title}
-			description={description}
-		/>
+		<StructuredData type="person" />
 		<StructuredData 
 			type="website"
-			title={title}
 			description={description}
 		/>
 	</head>

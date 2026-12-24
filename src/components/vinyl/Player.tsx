@@ -36,8 +36,8 @@ function Share({ id }: { id: string }) {
     const timer = window.setTimeout(() => setCopied(false), 1800);
     return () => window.clearTimeout(timer);
   }, [copied]);
-  return <button onClick={() => navigator.clipboard?.writeText(location.origin + location.pathname + '#' + id).then(() => setCopied(true), () => {})}>
-    {copied ? <LuCheck /> : <LuLink />}<span role="status">{copied ? 'Copied' : 'Copy link'}</span></button>;
+  return <button aria-label="Copy link" onClick={() => navigator.clipboard?.writeText(location.origin + location.pathname + '#' + id).then(() => setCopied(true), () => {})}>
+    {copied ? <LuCheck /> : <LuLink />}<span aria-hidden="true">{copied ? 'Copied' : 'Copy link'}</span><span className="sr-only" role="status">{copied && 'Copied'}</span></button>;
 }
 
 function Notes({ track, id, playing, sound, rate, owned, dig, play }: { track: Track; id: string; playing: boolean; sound: boolean; rate: number; owned: number; dig: () => void; play: (to: Ref) => void }) {

@@ -318,3 +318,53 @@ describe('MasterControl Integration Tests', () => {
     });
   });
 });
+
+// Shown on the banking page, so they have to be true.
+describe('MasterControl, the examples on the page', () => {
+  it('accrues APR correctly over time', () => {
+    const bank = new Bank();
+    const mc = new MasterControl(bank);
+
+    const commands = [
+      'create savings 12345678 6.0',
+      'deposit 12345678 1000',
+      'pass 1'
+    ];
+
+    const output = mc.start(commands);
+
+    // Expected: 1000 * (1 + 0.06/12) = 1005.00
+    expect(output[0]).toMatch(/Savings 12345678 1005\.00 6\.00/);
+  });
+
+  it('deducts minimum balance fee correctly', () => {
+    const bank = new Bank();
+    const mc = new MasterControl(bank);
+
+    const commands = [
+      'create checking 12345678 1.0',
+      'deposit 12345678 50',
+      'pass 1'
+    ];
+
+    const output = mc.start(commands);
+
+    // Expected: 50 - 25 = 25.00, then a month of 1% APR
+    expect(output[0]).toMatch(/Checking 12345678 25\.02/);
+  });
+
+  it('compounds CD accounts four times a month', () => {
+    const bank = new Bank();
+    const mc = new MasterControl(bank);
+
+    const commands = [
+      'create cd 12345678 4.0 10000',
+      'pass 1'
+    ];
+
+    const output = mc.start(commands);
+
+    // Expected: 10000 * (1 + 0.04/12/4)^4, rounded to the cent each time
+    expect(output[0]).toMatch(/Cd 12345678 10033\.37/);
+  });
+});

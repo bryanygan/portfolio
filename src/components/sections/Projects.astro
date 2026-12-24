@@ -2,6 +2,7 @@
 import Section from '../ui/Section.astro';
 import Card from '../ui/Card.astro';
 import Button from '../ui/Button.astro';
+import { bankingTests } from '../../data/bankingTests';
 
 interface Project {
   title: string;
@@ -43,19 +44,19 @@ const projects: Project[] = [
   },
   {
     title: 'Crazy8s',
-    description: 'Real-time multiplayer card game with advanced sequential stacking mechanics, tournament elimination format, and robust reconnection system. Features JWT authentication, 95%+ test coverage, and support for 2-4 players with sophisticated turn control simulation.',
+    description: 'Real-time multiplayer card game with advanced sequential stacking mechanics, tournament elimination format, and robust reconnection system. Supports 2-4 players with sophisticated turn control simulation.',
     image: '/assets/images/projects/crazy8s.webp',
-    tags: ['React', 'Node.js', 'Express', 'Socket.IO', 'MongoDB', 'PostgreSQL', 'JWT'],
+    tags: ['React', 'Node.js', 'Express', 'Socket.IO', 'MongoDB'],
     liveUrl: 'https://crazy8s.me/',
     repoUrl: 'https://github.com/bryanygan/crazy8s'
   },
   {
     title: 'Banking System',
-    description: 'Interactive banking simulator with OOP design patterns, command-driven architecture, and comprehensive testing. Built with TypeScript + React, featuring 151 passing tests and educational documentation.',
+    description: `Interactive banking simulator with OOP design patterns, command-driven architecture, and comprehensive testing. Built with TypeScript + React, featuring ${bankingTests.total} passing tests and educational documentation.`,
     image: '/assets/images/projects/bankingsystem.webp',
     tags: ['TypeScript', 'React', 'Vitest', 'OOP', 'Design Patterns'],
     liveUrl: '/banking-system',
-    repoUrl: 'https://github.com/bryanygan/bankingsystem',
+    repoUrl: 'https://github.com/bryanygan/portfolio/tree/master/lib/banking',
     isInternal: true,
   },
   {

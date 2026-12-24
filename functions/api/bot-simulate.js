@@ -172,6 +172,23 @@ function jsonResponse(status, body, extraHeaders = {}) {
   });
 }
 
+// The body as text, or null as soon as it turns out to be too long.
+async function readBody(request) {
+  if (!request.body) return '';
+  const reader = request.body.getReader(), decoder = new TextDecoder();
+  let text = '', size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) return text + decoder.decode();
+    size += value.byteLength;
+    if (size > MAX_BODY_BYTES) {
+      await reader.cancel();
+      return null;
+    }
+    text += decoder.decode(value, { stream: true });
+  }
+}
+
 function isPlainObject(value) {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
@@ -190,9 +207,13 @@ export async function onRequestPost({ request }) {
       return jsonResponse(413, { response: '❌ Request body too large' });
     }
 
+    // A body sent in chunks doesn't say how long it is.
+    const text = await readBody(request);
+    if (text === null) return jsonResponse(413, { response: '❌ Request body too large' });
+
     let payload;
     try {
-      payload = await request.json();
+      payload = JSON.parse(text);
     } catch {
       return jsonResponse(400, { response: '❌ Invalid JSON body' });
     }
@@ -203,8 +224,11 @@ export async function onRequestPost({ request }) {
 
     const { command, params: rawParams, pools: rawPools, demoAdmin } = payload;
 
-    if (typeof command !== 'string' || command.length === 0 || command.length > MAX_COMMAND_LENGTH) {
+    if (typeof command !== 'string' || command.length === 0) {
       return jsonResponse(400, { response: '❌ Invalid or missing command' });
+    }
+    if (command.length > MAX_COMMAND_LENGTH) {
+      return jsonResponse(400, { response: `❌ That message is too long. The limit is ${MAX_COMMAND_LENGTH.toLocaleString('en-US')} characters.` });
     }
 
     const params = rawParams === undefined ? {} : rawParams;
@@ -232,7 +256,7 @@ export async function onRequestPost({ request }) {
       }
     }
 
-    const pools = cleanPools(rawPools);
+    const pools = normalizeEmailPools(cleanPools(rawPools));
     // Everything here is made up, so anyone can try the admin commands.
     const userId = demoAdmin === true ? CONFIG.AUTHORIZED_USER_ID : undefined;
 
@@ -381,7 +405,7 @@ export async function onRequestPost({ request }) {
         break;
 
       default:
-        response = `❌ Unknown command: ${commandName}\n\nAvailable commands:\n• \`/fusion_assist\`\n• \`/fusion_order\`\n• \`/wool_order\`\n• \`/pump_order\`\n• \`/reorder\`\n• \`/z\`\n• \`/vcc\`\n• \`/payments\`\n• \`/add_card\`\n• \`/add_email\`\n• \`/open\`\n• \`/close\`\n• \`/break\`\n• \`/help\``;
+        response = !commandName.startsWith('/') ? '💬 I only answer commands, which start with a slash. Try `/help` to see them.' : `❌ Unknown command: ${commandName}\n\nAvailable commands:\n• \`/fusion_assist\`\n• \`/fusion_order\`\n• \`/wool_order\`\n• \`/pump_order\`\n• \`/reorder\`\n• \`/z\`\n• \`/vcc\`\n• \`/payments\`\n• \`/add_card\`\n• \`/add_email\`\n• \`/open\`\n• \`/close\`\n• \`/break\`\n• \`/help\``;
       }
     }
 
@@ -915,14 +939,14 @@ function handleZCommand(params, userId) {
   const deliveryFee = 0.00;
   const taxesFees = 1.97;
   const promotion = -20.70;
-  const tipAmount = params.tip || 0.00;
+  const tipAmount = parseFloat(params.tip) || 0;
 
   // Calculate totals
   const originalTotal = subtotal + deliveryFee + taxesFees + 3.49; // 3.49 is Uber service fee
 
   // Service fee calculation
-  const isVip = params.vip === true;
-  const serviceFee = params.service_fee ? parseFloat(params.service_fee) : (isVip ? 6.00 : 7.00);
+  const isVip = String(params.vip) === 'true';
+  const serviceFee = parseFloat(params.service_fee) || (isVip ? 6.00 : 7.00);
 
   // Final total after promo and service fee
   const finalTotal = subtotal + promotion + deliveryFee + taxesFees + tipAmount;

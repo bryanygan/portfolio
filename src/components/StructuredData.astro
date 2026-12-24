@@ -3,15 +3,13 @@
 
 interface Props {
   type?: 'person' | 'website';
-  title?: string;
   description?: string;
   imageUrl?: string;
 }
 
 const {
   type = 'person',
-  title = 'Bryan Gan - Software Engineer',
-  description = 'Professional portfolio of Bryan Gan, Software Engineer.',
+  description = 'Portfolio of Bryan Gan.',
   imageUrl = 'https://bryangan.com/android-chrome-512x512.png'
 } = Astro.props;
 
@@ -28,12 +26,13 @@ const personSchema = {
     "https://www.linkedin.com/in/bryanygan/",
     "https://github.com/bryanygan"
   ],
-  "jobTitle": "Software Engineer",
-  "alumniOf": {
+  "affiliation": {
     "@type": "CollegeOrUniversity",
     "name": "Drexel University"
   },
-  "description": description
+  "knowsAbout": ["Information technology", "Systems administration", "Cybersecurity", "Software engineering"],
+  // The same on every page, since it is about the person and not the page.
+  "description": "Drexel University student studying Software Engineering and Data Science, with a focus on IT, systems administration, and cybersecurity."
 };
 
 // Website Schema — the site name is fixed regardless of which page the

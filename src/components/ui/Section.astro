@@ -4,15 +4,18 @@ interface Props {
   title: string;
   subtitle?: string;
   class?: string;
+  // For a section that is the whole page: its title is the h1, clear of the header.
+  page?: boolean;
 }
 
-const { id, title, subtitle, class: className = '' } = Astro.props;
+const { id, title, subtitle, class: className = '', page = false } = Astro.props;
+const Title = page ? 'h1' : 'h2';
 ---
 
-<section id={id} class={`py-16 md:py-20 ${className}`}>
+<section id={id} class={`py-16 md:py-20 scroll-mt-8 md:scroll-mt-4 ${page ? 'pt-28 md:pt-28' : ''} ${className}`}>
   <div class="container mx-auto px-4">
     <div class="text-center mb-12">
-      <h2 class="text-3xl md:text-4xl font-bold mb-4 text-accent">{title}</h2>
+      <Title class="text-3xl md:text-4xl font-bold mb-4 text-accent">{title}</Title>
       {subtitle && <p class="text-lg text-gray-600 dark:text-gray-300 max-w-3xl mx-auto">{subtitle}</p>}
     </div>
     <slot />

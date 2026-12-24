@@ -20,3 +20,6 @@ export function validPhone(raw: string): boolean {
   // No US area code or exchange starts with 0 or 1.
   return abroad(raw) ? d.length >= 7 && d.length <= 15 : /^[2-9]\d{2}[2-9]\d{6}$/.test(d);
 }
+
+/** The browser accepts sam@example, which can't get a reply. */
+export const validEmail = (email: string) => /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/.test(email.trim());

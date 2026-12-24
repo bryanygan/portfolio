@@ -9,7 +9,9 @@ interface AccountCardProps {
   selected?: boolean;
 }
 
-const AccountCardComponent = ({ account, onClick, selected = false }: AccountCardProps) => {
+// Not memoized: the account is changed in place, so comparing it with itself
+// would hide every new balance.
+export const AccountCard = ({ account, onClick, selected = false }: AccountCardProps) => {
   // Read the primitive fields eagerly. `account` is a mutable instance so a
   // `[account]` dep wouldn't catch balance/APR changes; key off the actual
   // values instead.
@@ -113,14 +115,3 @@ const AccountCardComponent = ({ account, onClick, selected = false }: AccountCar
     </Tag>
   );
 };
-
-// Memoize component to prevent re-renders when props haven't changed
-export const AccountCard = React.memo(AccountCardComponent, (prevProps, nextProps) => {
-  // Custom comparison function - only re-render if account data or selection state changes
-  return (
-    prevProps.account.getAccountID() === nextProps.account.getAccountID() &&
-    prevProps.account.getBalance() === nextProps.account.getBalance() &&
-    prevProps.account.getAPR() === nextProps.account.getAPR() &&
-    prevProps.selected === nextProps.selected
-  );
-});

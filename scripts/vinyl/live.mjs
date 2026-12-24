@@ -102,7 +102,7 @@ const clip = (id, artist) => {
 };
 const used = new Set();
 const records = plan.map((p, n) => ({
-  id: p.id, group: p.group, title: p.title, years: yearsOf(p), nights: p.sides.flat().length, pressing: { ...p.pressing, ...(p.pressing.kind === 'picture' && { image: `/vinyl/live/${p.id}-disc.webp` }) },
+  id: p.id, number: p.number, group: p.group, title: p.title, years: yearsOf(p), nights: p.sides.flat().length, pressing: { ...p.pressing, ...(p.pressing.kind === 'picture' && { image: `/vinyl/live/${p.id}-disc.webp` }) },
   ink: p.ink, paper: p.paper,
   sides: p.sides.map((ids, i) => ({ name: 'ABC'[i], tracks: ids.flatMap(id => {
     const s = shows[id];
