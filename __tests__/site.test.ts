@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { formatPhone, validPhone } from '../lib/phone';
-import { POST } from '../src/pages/api/bot-simulate.js';
+import { onRequestPost } from '../functions/api/bot-simulate.js';
 
 describe('contact phone number', () => {
   it('keeps the right ten digits of a pasted number', () => {
@@ -44,7 +44,7 @@ describe('response headers', () => {
 describe('bot simulator', () => {
   let visitor = 0;
   const send = async (body: object, clientAddress = 'v' + visitor++) => {
-    const res = await POST({ request: new Request('http://x/', { method: 'POST', body: JSON.stringify(body) }), clientAddress } as never) as Response;
+    const res = await onRequestPost({ request: new Request('http://x/', { method: 'POST', body: JSON.stringify(body), headers: { 'cf-connecting-ip': clientAddress } }) });
     return { status: res.status, ...await res.json() };
   };
   const pools = { cards: ['TEST-CARD-0001,000'], emails: { main: ['a@example.test'], pump_20off25: [], pump_25off: [] } };

@@ -2,9 +2,8 @@
 
 Personal portfolio and playground at [bryangan.com](https://bryangan.com).
 
-Built with **Astro 5** (server-rendered), **React 19** for interactive
-islands, and **Tailwind CSS**. Deployed on **Cloudflare Workers** via
-`@astrojs/cloudflare`.
+Built with **Astro 7** (static), **React 19** for interactive
+islands, and **Tailwind CSS**. Deployed on **Cloudflare Pages**.
 
 ## Features
 
@@ -25,11 +24,11 @@ islands, and **Tailwind CSS**. Deployed on **Cloudflare Workers** via
 
 ## Tech Stack
 
-- Astro 5 (`output: 'static'`; only the bot API runs on request), `@astrojs/cloudflare` adapter
+- Astro 7 (`output: 'static'`), with the bot API as a Cloudflare Pages Function
 - React 19 islands for the two simulators
 - TypeScript (strict)
-- Tailwind CSS 3 + `@astrojs/tailwind`
-- Vitest 3 for unit and integration tests
+- Tailwind CSS 3 through PostCSS
+- Vitest 5 for unit and integration tests
 - `@astrojs/sitemap` for the sitemap
 - GitHub Actions CI (install → typecheck → test → build)
 
@@ -38,6 +37,7 @@ islands, and **Tailwind CSS**. Deployed on **Cloudflare Workers** via
 ```
 .
 ├── __tests__/                 Vitest suites (banking core, hooks, integration)
+├── functions/api/             Cloudflare Pages Functions (bot-simulate)
 ├── lib/
 │   └── banking/               Pure TypeScript banking domain
 │       ├── core/              Account / Bank / MasterControl / CD
@@ -66,9 +66,7 @@ islands, and **Tailwind CSS**. Deployed on **Cloudflare Workers** via
 │   │   ├── banking-system.astro
 │   │   ├── bots.astro
 │   │   ├── bot-simulator.astro
-│   │   ├── bot-status.astro
-│   │   └── api/
-│   │       └── bot-simulate.js
+│   │   └── bot-status.astro
 │   └── styles/
 │       └── global.css
 ├── astro.config.mjs
@@ -79,7 +77,7 @@ islands, and **Tailwind CSS**. Deployed on **Cloudflare Workers** via
 
 ## Getting Started
 
-Requires Node ≥ 18.20 (`.nvmrc` pins 20).
+Requires Node ≥ 22.23.4 (`.nvmrc` pins 24).
 
 ```bash
 git clone https://github.com/bryanygan/portfolio.git
@@ -103,7 +101,7 @@ npm run dev               # http://localhost:4321
 
 ## Deployment
 
-Deployed to Cloudflare Workers via `@astrojs/cloudflare`. `public/_headers`
+Deployed to Cloudflare Pages: `dist/` as static files, and `functions/` for the API. `public/_headers`
 configures caching, `Content-Security-Policy`, `Strict-Transport-Security`,
 and other defensive headers for every response. A sitemap is emitted at
 `/sitemap-index.xml`; `public/robots.txt` points at it.

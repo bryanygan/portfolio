@@ -3,8 +3,6 @@ import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
 import { defineConfig } from 'astro/config';
 import react from '@astrojs/react';
-import tailwind from '@astrojs/tailwind';
-import cloudflare from '@astrojs/cloudflare';
 import sitemap from '@astrojs/sitemap';
 
 // Changes when any picture or model in public/vinyl does. See src/components/vinyl/art.ts.
@@ -24,21 +22,23 @@ export default defineConfig({
       host: true,
       allowedHosts: ['.ngrok-free.app', '.ngrok.io'],
     },
-    resolve: {
-      alias: import.meta.env.PROD
-        ? {
-            'react-dom/server': 'react-dom/server.edge',
-          }
-        : {},
-    },
   },
   integrations: [
     react(),
-    tailwind(),
-    sitemap()
+    sitemap(),
+    {
+      // Cloudflare runs functions/ itself once deployed.
+      name: 'dev-api',
+      hooks: {
+        'astro:config:setup'({ command, injectRoute }) {
+          if (command === 'dev') injectRoute({ pattern: '/api/bot-simulate', entrypoint: './src/dev/bot-simulate.js' });
+        },
+      },
+    },
   ],
-  // Pages are built ahead, so public/_headers covers them. Only the bot API runs on request.
+  // Pages are built ahead, so public/_headers covers them. Only functions/ runs on request.
   output: 'static',
   build: { format: 'file' },
-  adapter: cloudflare(),
+  // Keep the spaces between inline tags on separate lines.
+  compressHTML: true,
 });
