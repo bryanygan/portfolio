@@ -68,6 +68,10 @@ export function TerminalInput({ onExecute, history, disabled = false }: Terminal
   }, []);
 
   const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+    // Suggestions still on their way are for text that is about to change.
+    if (['Enter', 'Escape', 'Tab'].includes(e.key) && debounceTimerRef.current) {
+      clearTimeout(debounceTimerRef.current);
+    }
     // Enter - execute command or select suggestion
     if (e.key === 'Enter') {
       e.preventDefault();
@@ -114,13 +118,11 @@ export function TerminalInput({ onExecute, history, disabled = false }: Terminal
         setInput('');
       }
     }
-    // Tab - autocomplete first suggestion
-    else if (e.key === 'Tab') {
+    // Tab - autocomplete the highlighted suggestion, or move on as usual
+    else if (e.key === 'Tab' && !e.shiftKey && suggestions.length > 0) {
       e.preventDefault();
-      if (suggestions.length > 0) {
-        setInput(suggestions[0]);
-        setSuggestions([]);
-      }
+      setInput(suggestions[selectedSuggestionIndex]);
+      setSuggestions([]);
     }
     // Escape - clear suggestions
     else if (e.key === 'Escape') {
@@ -153,6 +155,7 @@ export function TerminalInput({ onExecute, history, disabled = false }: Terminal
           <input
             ref={inputRef}
             type="text"
+            aria-label="Banking command"
             value={input}
             onChange={(e) => handleInputChange(e.target.value)}
             onKeyDown={handleKeyDown}

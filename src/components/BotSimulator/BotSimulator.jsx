@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import ChatInterface from './ChatInterface';
 import CommandInput from './CommandInput';
 
@@ -7,18 +7,25 @@ const BotSimulator = () => {
     {
       id: 1,
       type: 'bot',
-      content: 'Welcome to the ZR Eats Bot Simulator! 🤖\nTry commands like `/fusion_assist`, `/wool_order`, or `/payments`',
-      timestamp: new Date(),
+      content: 'Welcome to the ZR Eats Bot Simulator! 🤖\n⚠️ This is a demonstration only — do NOT enter real card numbers, CVVs, or personal emails.\nTry commands like `/fusion_assist`, `/wool_order`, or `/payments`.\nTurn on **Demo admin** at the top to try the ones marked (Admin).',
+      timestamp: null,
     }
   ]);
+  // The page is built ahead of time, so the welcome is only stamped once it is open.
+  useEffect(() => {
+    setMessages(now => now.map(m => m.timestamp ? m : { ...m, timestamp: new Date() }));
+  }, []);
   const [isTyping, setIsTyping] = useState(false);
+  const [demoAdmin, setDemoAdmin] = useState(false);
   const [showPoolStatus, setShowPoolStatus] = useState(false);
+  // Obviously-fake placeholder values. Do not seed the UI with strings that
+  // look like real PANs/CVVs or personal emails.
   const [pools, setPools] = useState({
-    cards: ['3856273926573829,123', '3948374615728453,456'],
+    cards: ['TEST-CARD-0001,000', 'TEST-CARD-0002,000'],
     emails: {
-      main: ['user1@example.com', 'user2@example.com'],
-      pump_20off25: ['pump1@20off.com', 'pump2@20off.com'],
-      pump_25off: ['pump1@25off.com']
+      main: ['demo-main-1@example.test', 'demo-main-2@example.test'],
+      pump_20off25: ['demo-pump20-1@example.test', 'demo-pump20-2@example.test'],
+      pump_25off: ['demo-pump25-1@example.test']
     }
   });
 
@@ -29,7 +36,7 @@ const BotSimulator = () => {
       const response = await fetch('/api/bot-simulate', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ command: action, params: {}, pools })
+        body: JSON.stringify({ command: action, params: {}, pools, demoAdmin })
       });
 
       const result = await response.json();
@@ -98,7 +105,7 @@ const BotSimulator = () => {
       const response = await fetch('/api/bot-simulate', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ command, params, pools })
+        body: JSON.stringify({ command, params, pools, demoAdmin })
       });
       
       const result = await response.json();
@@ -149,6 +156,18 @@ const BotSimulator = () => {
                 Interactive Discord Bot Demo
               </p>
             </div>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={demoAdmin}
+              onClick={() => setDemoAdmin(!demoAdmin)}
+              className="flex items-center gap-2 flex-shrink-0 min-h-[44px] text-gray-200 text-xs sm:text-sm"
+            >
+              Demo admin
+              <span className={`w-10 h-6 rounded-full p-1 transition-colors ${demoAdmin ? 'bg-blue-600' : 'bg-gray-600'}`}>
+                <span className={`block w-4 h-4 rounded-full bg-white transition-transform ${demoAdmin ? 'translate-x-4' : ''}`} />
+              </span>
+            </button>
           </div>
         </div>
 

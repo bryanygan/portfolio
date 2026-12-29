@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Match the videos</title>
+<style>
+:root { --ink: #1c1b18; --soft: #5b594f; --line: #1c1b1822; --card: #fffdf5; --bg: #eceae2; --red: #c43a12; --blue: #0e3591; --ok: #1f7a4a; --serif: Georgia, 'Times New Roman', serif }
+* { box-sizing: border-box }
+body { margin: 0; height: 100vh; display: grid; grid-template: 64px 1fr 176px / 270px minmax(0,1fr) 380px; background: var(--bg); color: var(--ink); font: 500 14px/1.4 system-ui, 'Segoe UI', sans-serif }
+h1, h2, h3, p, ul { margin: 0; padding: 0 } ul { list-style: none }
+button, input { font: inherit; color: inherit } button { background: none; border: 0; cursor: pointer; text-align: left; padding: 0 }
+:is(button,input,video):focus-visible { outline: 3px solid #f2662b; outline-offset: 2px }
+[hidden] { display: none !important }
+header { grid-column: 1 / -1; display: flex; align-items: center; gap: 20px; padding: 0 22px; border-bottom: 1px solid var(--line) }
+h1 { font: italic bold 25px var(--serif); letter-spacing: -.03em }
+.meter { flex: 1; max-width: 340px; display: grid; gap: 5px; font-size: 13px; color: var(--soft) }
+.meter i { display: block; height: 5px; border-radius: 3px; background: #1c1b1818 } .meter i::before { content: ''; display: block; height: 100%; width: var(--done); border-radius: 3px; background: var(--ink); transition: width .25s }
+.status { margin-left: auto; font-size: 13px; color: var(--soft) }
+.solid { background: var(--ink); color: #fffdf5; border-radius: 22px; padding: 0 20px; min-height: 42px } .solid:hover { background: var(--blue) } .solid:disabled { opacity: .5; cursor: default; background: var(--ink) }
+.shows { overflow-y: auto; border-right: 1px solid var(--line); padding: 10px }
+.shows h2 { font-size: 13px; color: var(--red); padding: 12px 10px 5px }
+.shows button { display: grid; grid-template-columns: 1fr auto; width: 100%; padding: 8px 10px; border-radius: 8px; gap: 0 8px }
+.shows button:hover { background: #1c1b180d } .shows [aria-current] { background: var(--ink) !important; color: #fffdf5 }
+.shows small { font-size: 12px; opacity: .72 } .shows em { grid-row: span 2; align-self: center; font-style: normal; font-size: 12px; font-variant-numeric: tabular-nums } .shows .full { color: var(--ok); font-weight: 700 } .shows [aria-current] .full { color: #9be0b8 }
+main { min-height: 0; min-width: 0; padding: 16px 22px; display: grid; grid-template-rows: minmax(0,1fr) auto; gap: 12px; justify-items: center }
+.screen { width: 100%; min-height: 0; container-type: size; display: grid; place-items: center }
+video { max-height: 100cqh; max-width: 100cqw; height: 100cqh; border-radius: 8px; background: #14130f }
+[data-side=true] video { height: auto; width: 100cqh; max-width: 100cqh; max-height: 100cqw }
+.hint { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px 16px; font-size: 13px; color: var(--soft); text-align: center } .hint b { color: var(--ink) }
+.pill { border-radius: 20px; min-height: 36px; padding: 0 15px; background: var(--card); box-shadow: inset 0 0 0 1px var(--line); font-size: 13px } .pill:hover { background: var(--blue); color: #fff }
+aside { border-left: 1px solid var(--line); overflow-y: auto; padding: 16px 18px }
+aside h2 { font: italic bold 25px/1.1 var(--serif); letter-spacing: -.03em } aside > p { font-size: 13px; color: var(--soft); margin: 5px 0 12px }
+.acts button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 50px; padding: 5px 10px 5px 6px; border-radius: 9px; margin-bottom: 4px; background: var(--card); box-shadow: inset 0 0 0 1px var(--line) }
+.acts button:hover { box-shadow: inset 0 0 0 2px var(--ink) } .acts kbd { width: 22px; text-align: center; font: bold 12px ui-monospace, Consolas, monospace; color: var(--soft); flex: none }
+.acts img, .acts i { width: 30px; height: 40px; border-radius: 4px; object-fit: cover; flex: none } .acts i { border: 1px dashed #1c1b1855 }
+.acts span { flex: 1; font-weight: 600 } .acts small { font-size: 12px; color: var(--soft) }
+.acts .maybe { box-shadow: inset 0 0 0 2px #e9a23b } .acts .on { background: var(--ink); color: #fffdf5 } .acts .on :is(kbd,small) { color: #ffffffb0 }
+.none { width: 100%; min-height: 42px; border-radius: 9px; padding: 0 14px; color: var(--soft) } .none:hover, .none.on { background: #1c1b1814; color: var(--ink) }
+.venue { display: grid; gap: 5px; font-size: 13px; margin-bottom: 14px } .venue input { height: 40px; border: 0; border-radius: 8px; background: var(--card); box-shadow: inset 0 0 0 1px var(--line); padding: 0 12px }
+.whole { display: flex; gap: 9px; align-items: center; font-size: 13px; padding: 4px 6px 12px; cursor: pointer } .whole input { width: 18px; height: 18px; accent-color: var(--ink); margin: 0 }
+.why { font-size: 14px !important; color: var(--ink) !important; background: #e9a23b2e; border-radius: 9px; padding: 11px 13px; margin: 0 0 10px !important }
+.yes { display: flex; justify-content: space-between; align-items: center; width: 100%; min-height: 48px; margin-bottom: 12px; font-weight: 600 } .yes kbd { font: 12px ui-monospace, Consolas, monospace; opacity: .7 }
+.seen { border-top: 1px solid var(--line); margin-top: 14px; padding-top: 14px } .seen h3 { font-size: 14px; margin-bottom: 6px } .seen .whole { padding: 5px 6px } .seen p { font-size: 12px; color: var(--soft); padding: 4px 6px }
+.strip { grid-column: 1 / -1; border-top: 1px solid var(--line); overflow-x: auto; display: flex; gap: 22px; padding: 10px 22px }
+.set > p { font-size: 12px; color: var(--soft); padding-bottom: 6px; white-space: nowrap; position: sticky; left: 0; width: max-content } .set > div { display: flex; gap: 6px }
+.strip button { position: relative; width: 84px; height: 112px; border-radius: 7px; overflow: hidden; background: #14130f; flex: none } .strip img { width: 100%; height: 100%; object-fit: cover; opacity: .78 }
+.strip [aria-current] { box-shadow: 0 0 0 3px var(--red) } .strip [aria-current] img { opacity: 1 }
+.strip span { position: absolute; left: 0; right: 0; bottom: 0; font-size: 11px; line-height: 1.2; padding: 14px 6px 5px; color: #fff; background: linear-gradient(transparent, #000c); font-weight: 600 }
+.strip .todo span { color: #ffc46b } .strip .site::after { content: 'On site'; position: absolute; top: 4px; left: 4px; font-size: 10px; background: #fffdf5; border-radius: 9px; padding: 1px 6px; font-weight: 700 }
+@media (max-width: 1100px) { body { grid-template-columns: 210px minmax(0,1fr) 300px } }
+</style>
+<header>
+  <h1>Match the videos</h1>
+  <div class="meter"><span id="count"></span><i id="bar"></i></div>
+  <p class="status" id="status" role="status"></p>
+  <button class="solid" id="build">Update the site</button>
+</header>
+<nav class="shows" id="shows" aria-label="Shows"></nav>
+<main>
+  <div class="screen" id="screen"><video id="video" controls loop playsinline></video></div>
+  <div class="hint" id="hint"></div>
+</main>
+<aside id="side"></aside>
+<div class="strip" id="strip" aria-label="Videos from this show"></div>
+<script type="module">
+const $ = id => document.getElementById(id);
+const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids.filter(k => k != null)); return n; };
+const { videos, shows, matches, build, version: loaded } = await (await fetch('/data')).json();
+const { tags, picks, venues, turns = {}, saw = {}, acts = {} } = matches;
+let version = loaded;
+const day = d => new Date(d + 'T12:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+const clock = d => new Date(d).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+const time = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+const nameOf = id => shows[id].event?.replace('Governors Ball', 'Gov Ball').replace(' Philadelphia', '') ?? shows[id].acts[0];
+const guesses = v => v.guess ? [v.guess] : v.couldBe ?? [];
+const of = id => videos.filter(v => v.show === id).sort((a, b) => a.at.localeCompare(b.at));
+const done = v => v.id in tags;
+const order = Object.keys(shows).sort((a, b) => (nameOf(b) !== shows[b].acts[0]) - (nameOf(a) !== shows[a].acts[0]) || shows[a].date.localeCompare(shows[b].date));
+const waiting = () => order.flatMap(of).filter(v => !done(v));
+let show = waiting()[0]?.show ?? order.find(id => of(id).length), now = null, whole = false, undo = [];
+
+// Clips filmed within 12 minutes of each other are almost always one set.
+function sets(id) {
+  const out = [];
+  for (const v of of(id)) {
+    const last = out.at(-1)?.at(-1);
+    if (last && new Date(v.at) - new Date(last.at) < 12 * 6e4) out.at(-1).push(v); else out.push([v]);
+  }
+  return out;
+}
+const pickOf = (id, act) => { const p = picks[id + '|' + act]; return p && tags[p.id] === act ? p : null; };
+const setOf = v => sets(v.show).find(s => s.includes(v));
+
+let saving = Promise.resolve();
+function save() {
+  $('status').textContent = 'Saving';
+  const state = JSON.stringify({ tags, picks, venues, turns, saw, acts });
+  saving = saving.then(() => fetch('/save', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...JSON.parse(state), version }) })).then(async r => {
+    if (r.status === 409) { $('status').textContent = 'Your matches changed somewhere else. Refresh this page to carry on.'; return; }
+    if (!r.ok) throw 0;
+    ({ version } = await r.json());
+    $('status').textContent = 'Saved. The site changes when you press Update.';
+  }).catch(() => { $('status').textContent = 'Not saved. Is the matcher still running in the terminal?'; });
+}
+function remember() { undo.push(JSON.stringify({ tags, picks, now: now.id })); if (undo.length > 60) undo.shift(); }
+function restore() {
+  const last = undo.pop();
+  if (!last) return;
+  const old = JSON.parse(last);
+  for (const [live, was] of [[tags, old.tags], [picks, old.picks]]) { for (const k in live) delete live[k]; Object.assign(live, was); }
+  save(); open(videos.find(v => v.id === old.now));
+}
+function tag(act) {
+  remember();
+  const group = whole ? setOf(now) : [now];
+  for (const v of group) {
+    for (const [k, p] of Object.entries(picks)) if (p.id === v.id && k !== v.show + '|' + act) delete picks[k];
+    tags[v.id] = act;
+  }
+  // A star or an edit in Photos is the best sign of which clip you'd show.
+  if (act && !pickOf(now.show, act)) {
+    const best = [...group].sort((a, b) => (b.favorite - a.favorite) || (!!b.cut - !!a.cut) || (b.id === now.id) - (a.id === now.id))[0];
+    picks[now.show + '|' + act] = { id: best.id, from: best.start };
+  }
+  // An artist who lost their clip falls back to another of theirs.
+  for (const other of shows[now.show].acts) if (!pickOf(now.show, other)) {
+    const spare = of(now.show).find(v => tags[v.id] === other);
+    if (spare) picks[now.show + '|' + other] = { id: spare.id, from: spare.start }; else delete picks[now.show + '|' + other];
+  }
+  save();
+  const list = of(now.show), i = list.indexOf(now);
+  const next = [...list.slice(i + 1), ...list.slice(0, i)].find(v => !done(v));
+  // Straight on to the next show that has something left to check.
+  const after = next ?? waiting()[0];
+  after ? open(after) : draw();
+}
+function use() {
+  remember();
+  picks[now.show + '|' + tags[now.id]] = { id: now.id, from: Math.max(0, Math.round($('video').currentTime * 10) / 10) };
+  save(); draw();
+}
+function turn() {
+  const t = ((turns[now.id] ?? 0) + 90) % 360;
+  if (t) turns[now.id] = t; else delete turns[now.id];
+  save(); draw();
+}
+const tilt = id => turns[id] ? `rotate(${turns[id]}deg)` + (turns[id] % 180 ? ' scale(1.34)' : '') : '';
+function open(v) {
+  now = v; show = v.show;
+  const video = $('video');
+  if (v.ready) { video.src = `/p/${v.id}.mp4`; video.play().catch(() => {}); } else video.removeAttribute('src');
+  draw();
+}
+function draw() {
+  const total = videos.length, ready = videos.filter(done).length;
+  $('count').textContent = ready < total ? `${total - ready} to check, ${ready} matched` : `All ${total} videos matched`;
+  $('bar').style.setProperty('--done', ready / total * 100 + '%');
+
+  $('shows').replaceChildren(...['Festivals', 'Other shows'].flatMap((title, n) => {
+    const ids = order.filter(id => of(id).length).filter(id => (nameOf(id) !== shows[id].acts[0]) === !n);
+    return [el('h2', { textContent: title }), ...ids.map(id => {
+      const left = of(id).filter(v => !done(v)).length;
+      const b = el('button', { onclick: () => open(of(id).find(v => !done(v)) ?? of(id)[0]) }, el('span', { textContent: nameOf(id) }),
+        el('em', { textContent: left ? left + ' left' : 'Done', className: left ? '' : 'full' }), el('small', { textContent: day(shows[id].date) }));
+      if (id === show) b.setAttribute('aria-current', 'true');
+      return b;
+    })];
+  }));
+  $('shows').querySelector('[aria-current]')?.scrollIntoView({ block: 'nearest' });
+
+  const s = shows[show], tagged = tags[now.id], group = setOf(now), pick = tagged && pickOf(show, tagged);
+  $('side').replaceChildren(...[
+    el('h2', { textContent: 'Who’s on stage?' }),
+    el('p', { textContent: `${nameOf(show)}, ${day(s.date)}. ${s.venue ?? s.city}` }),
+    s.venue ? null : el('label', { className: 'venue' }, 'Venue is missing. Where was it?', el('input', { value: venues[show] ?? '', placeholder: 'Venue name', onchange: e => { const v = e.target.value.trim(); if (v) venues[show] = v; else delete venues[show]; save(); } })),
+    !done(now) && now.evidence ? el('p', { className: 'why', textContent: now.evidence }) : null,
+    !done(now) && guesses(now).length === 1 ? el('button', { className: 'solid yes', onclick: () => tag(guesses(now)[0]) }, `Yes, it’s ${guesses(now)[0]}`, el('kbd', { textContent: 'Enter' })) : null,
+    group.length > 1 ? el('label', { className: 'whole' }, el('input', { type: 'checkbox', checked: whole, onchange: e => { whole = e.target.checked; } }), `Tag all ${group.length} clips filmed around ${clock(group[0].at)}`) : null,
+    el('div', { className: 'acts' }, ...s.acts.map((act, i) => {
+      const p = pickOf(show, act), n = of(show).filter(v => tags[v.id] === act).length;
+      return el('button', { className: tagged === act ? 'on' : tagged === undefined && guesses(now).includes(act) ? 'maybe' : '', onclick: () => tag(act) },
+        el('kbd', { textContent: i < 9 ? i + 1 : String.fromCharCode(88 + i) }), p ? el('img', { src: `/p/${p.id}.jpg`, alt: '' }) : el('i'), el('span', { textContent: act }),
+        el('small', { textContent: n ? n + (n > 1 ? ' clips' : ' clip') : guesses(now).includes(act) && tagged === undefined ? 'Maybe' : '' }));
+    })),
+    el('button', { className: 'none' + (tagged === null ? ' on' : ''), textContent: '0   Nobody on stage, or not sure', onclick: () => tag(null) }),
+    el('label', { className: 'venue' }, 'Someone who isn’t listed?', el('input', { placeholder: 'Artist name', onchange: e => {
+      const name = e.target.value.trim(), known = s.acts.find(a => a.toLowerCase() === name.toLowerCase());
+      if (!name) return;
+      if (!known) { s.acts.unshift(name); (acts[show] ??= []).unshift(name); }
+      tag(known ?? name);
+    } })),
+    s.unsure.length ? el('div', { className: 'seen' }, el('h3', { textContent: 'Did you see them?' }), ...s.unsure.map(({ act, out, why }) => {
+      const key = show + '|' + act, on = saw[key] ?? (!out || of(show).some(v => tags[v.id] === act));
+      return el('label', { className: 'whole', title: why }, el('input', { type: 'checkbox', checked: on, onchange: e => { saw[key] = e.target.checked; save(); } }), act);
+    }), el('p', { textContent: 'Unticked artists come off the records.' })) : null,
+  ].filter(Boolean));
+
+  $('screen').dataset.side = (turns[now.id] ?? 0) % 180 === 90;
+  $('video').style.transform = turns[now.id] ? `rotate(${turns[now.id]}deg)` : '';
+  $('hint').replaceChildren(...[
+    el('span', {}, el('b', { textContent: clock(now.at) }), `, ${time(Math.ceil(now.seconds))} long`),
+    now.song ? el('span', {}, 'Sounds like ', el('b', { textContent: now.song.title }), now.song.artist ? ' by ' + now.song.artist : '') : null,
+    now.photo ? el('span', { textContent: 'Live Photo' }) : null,
+    !now.ready ? el('span', { textContent: 'The preview isn’t ready yet.' }) : null,
+    tagged ? el('button', { className: 'pill', textContent: pick?.id === now.id ? `On the site from ${time(pick.from)}. Restart it from here` : 'Use on the site, starting here', onclick: use }) : null,
+    el('button', { className: 'pill', textContent: 'Rotate', onclick: turn }),
+    of(show).every(done) ? el('button', { className: 'pill', textContent: 'Next show', onclick: () => {
+      const i = order.indexOf(show), id = [...order.slice(i + 1), ...order.slice(0, i)].find(id => of(id).some(v => !done(v))) ?? order[(i + 1) % order.length];
+      open(of(id).find(v => !done(v)) ?? of(id)[0]);
+    } }) : null,
+  ].filter(Boolean));
+
+  $('strip').replaceChildren(...sets(show).map(g => el('div', { className: 'set' }, el('p', { textContent: `${clock(g[0].at)}${g.length > 1 ? ', ' + g.length + ' clips' : ''}` }), el('div', {}, ...g.map(v => {
+    const t = tags[v.id], b = el('button', { className: (done(v) ? '' : 'todo') + (t && pickOf(show, t)?.id === v.id ? ' site' : ''), onclick: () => open(v) },
+      v.ready ? el('img', { src: `/p/${v.id}.jpg`, alt: '', loading: 'lazy', style: `transform: ${tilt(v.id)}` }) : null, el('span', { textContent: t ?? (t === null ? 'Skipped' : 'Who?') }));
+    if (v === now) b.setAttribute('aria-current', 'true');
+    return b;
+  })))));
+  $('strip').querySelector('[aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+}
+addEventListener('keydown', e => {
+  if (e.target.matches('input:not([type=checkbox])')) return;
+  if ((e.ctrlKey || e.metaKey) && e.key === 'z') { e.preventDefault(); return restore(); }
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const acts = shows[show].acts, k = e.key.toLowerCase(), i = /^[1-9]$/.test(k) ? +k - 1 : /^[a-f]$/.test(k) ? k.charCodeAt(0) - 88 : -1;
+  if (i >= 0 && acts[i]) return tag(acts[i]);
+  if (k === '0') return tag(null);
+  if (k === 'enter' && !done(now) && guesses(now).length === 1 && !e.target.closest('button, input')) { e.preventDefault(); return tag(guesses(now)[0]); }
+  if (k === 'r') return turn();
+  if (e.target === $('video')) return;
+  const list = of(show), by = k === 'arrowright' ? 1 : k === 'arrowleft' ? -1 : 0;
+  if (by) { e.preventDefault(); open(list[(list.indexOf(now) + by + list.length) % list.length]); }
+});
+async function follow() {
+  $('build').disabled = true;
+  for (;;) {
+    const b = await (await fetch('/build')).json();
+    if (b.state !== 'running') {
+      $('build').disabled = false;
+      $('status').textContent = b.state === 'done' ? 'The site is up to date. Refresh it to see your clips.' : 'The update failed. ' + b.note;
+      return;
+    }
+    $('status').textContent = 'Updating the site. ' + b.note;
+    await new Promise(r => setTimeout(r, 700));
+  }
+}
+$('build').onclick = async () => { await saving; await fetch('/build', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' }); follow(); };
+open(of(show).find(v => !done(v)) ?? of(show)[0]);
+if (build.state === 'running') follow();
+</script>
+</html>

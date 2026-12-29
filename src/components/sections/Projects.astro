@@ -31,6 +31,7 @@ const projects: Project[] = [
     description: 'Local content assistant for a Philadelphia events TikTok page. Tracks concerts and Sixers home games, flags what is worth a video (new announcements, presales, stacked months), and drafts hooks, scripts, and captions with a local LLM for human review.',
     image: '/assets/images/projects/eventtracker.webp',
     tags: ['Python', 'Local LLM', 'Automation', 'Dashboard'],
+    liveUrl: 'https://events.bryangan.com/',
     repoUrl: 'https://github.com/bryanygan/event-tracker'
   },
   {
@@ -41,11 +42,12 @@ const projects: Project[] = [
     repoUrl: 'https://github.com/bryanygan/ttspotslideshow'
   },
   {
-    title: 'Crazy8s',
-    description: 'Real-time multiplayer card game with advanced sequential stacking mechanics, tournament elimination format, and robust reconnection system. Features JWT authentication, 95%+ test coverage, and support for 2-4 players with sophisticated turn control simulation.',
+    title: "Crazy 8's",
+    description: 'Real-time multiplayer card game for 2–4 players, featuring chainable card combinations, elimination tournaments, and three bot difficulty levels. Built with server-authoritative game logic, automatic reconnection, and live matchmaking.',
     image: '/assets/images/projects/crazy8s.webp',
-    tags: ['React', 'Node.js', 'Express', 'Socket.IO', 'MongoDB', 'PostgreSQL', 'JWT'],
+    tags: ['React', 'Node.js', 'Express', 'Socket.IO', 'MongoDB'],
     liveUrl: 'https://crazy8s.me/',
+    liveLabel: 'Play Now',
     repoUrl: 'https://github.com/bryanygan/crazy8s'
   },
   {
@@ -92,7 +94,7 @@ const projects: Project[] = [
       projects.map((project) => (
         <Card hover={true} class="overflow-hidden h-full flex flex-col">
           <div class="w-full aspect-[1.85/1] overflow-hidden bg-gray-100 dark:bg-gray-800">
-            <img src={project.image} alt={project.title} class="w-full h-full object-contain" loading="lazy" />
+            <img src={project.image} alt="" class="w-full h-full object-contain" loading="lazy" aria-hidden="true" />
           </div>
           <div class="p-6 flex-grow flex flex-col">
             <h3 class="text-xl font-bold mb-2">{project.title}</h3>

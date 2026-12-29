@@ -3,8 +3,22 @@
 @tailwind utilities;
 
 /* Additional custom styles */
-html {
-  scroll-behavior: smooth;
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+/* The brand blue is too dim to read as text on the dark background. */
+@layer base {
+  .dark .text-primary,
+  .dark .hover\:text-primary:hover {
+    color: #8da4f0;
+  }
+
+  .dark .border-primary {
+    border-color: #8da4f0;
+  }
 }
 
 body {
@@ -194,8 +208,20 @@ body {
 button:focus-visible,
 input:focus-visible,
 [role="button"]:focus-visible {
-  outline: 2px solid #3b82f6;
+  outline: 2px solid #4169E1;
   outline-offset: 2px;
+}
+
+/* Respect users who've asked for less animation. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 /* Smooth transitions for interactive elements only */

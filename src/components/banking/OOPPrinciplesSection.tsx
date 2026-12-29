@@ -9,7 +9,7 @@ export function OOPPrinciplesSection() {
       title: 'Encapsulation',
       icon: <FaLock className="w-10 h-10" />,
       color: 'blue',
-      description: 'Account balance and internal state are private fields, accessed only through controlled public methods that enforce business rules and validation.',
+      description: 'Account balance and internal state are protected fields, reached from outside only through controlled public methods that enforce business rules and validation.',
       example: `class Account {
   protected balance: number;
   protected APR: number;
@@ -44,7 +44,7 @@ export function OOPPrinciplesSection() {
 }
 
 class CertificateOfDeposit extends Account {
-  // Override for quarterly compounding
+  // Override to compound four times a month
   accrueMonthlyApr(): void {
     const monthlyRate = (this.APR / 100) / 12;
     for (let i = 0; i < 4; i++) {

@@ -1,5 +1,6 @@
 // src/components/BotSimulator/CommandInput.jsx
 import { useState, useRef, useEffect } from 'react';
+import { MAX_LENGTH, parseCommand } from './parse';
 
 const CommandInput = ({ onCommand, isProcessing }) => {
   const [input, setInput] = useState('');
@@ -178,17 +179,7 @@ const CommandInput = ({ onCommand, isProcessing }) => {
     if (!input.trim() || isProcessing) return;
 
     // Parse command and parameters
-    const parts = input.trim().split(' ');
-    const command = parts[0];
-    const params = {};
-
-    // Simple parameter parsing for key:value pairs
-    parts.slice(1).forEach(part => {
-      const [key, value] = part.split(':');
-      if (key && value) {
-        params[key] = value;
-      }
-    });
+    const { command, params } = parseCommand(input);
 
     // Handle file upload for bulk commands
     if (isBulkCommand(command)) {
@@ -393,6 +384,8 @@ const CommandInput = ({ onCommand, isProcessing }) => {
             <input
               ref={inputRef}
               type="text"
+              aria-label="Message the bot"
+              maxLength={MAX_LENGTH}
               value={input}
               onChange={handleInputChange}
               onKeyDown={(e) => {

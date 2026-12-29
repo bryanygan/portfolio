@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { Bank } from '@/lib/banking/core/Bank';
 import { MasterControl } from '@/lib/banking/core/MasterControl';
+import { parseOutput } from '@/src/hooks/useBankingSystem';
 
 // Since we can't easily test React hooks without React Testing Library for React 19,
 // we'll test the underlying logic that the hook uses
@@ -162,5 +163,24 @@ describe('Banking System Hook Logic', () => {
       expect(invalidCommands).toContain('invalid command');
       expect(invalidCommands).toContain('another bad command');
     });
+  });
+});
+
+describe('parseOutput', () => {
+  const run = (...commands: string[]) => {
+    const masterControl = new MasterControl(new Bank());
+    return parseOutput(masterControl.start(commands), masterControl.getInvalidCommands());
+  };
+
+  it('keeps rejected commands out of the last account\'s transactions', () => {
+    const parsed = run('create savings 11112222 6.0', 'deposit 11112222 1000', 'deposit 11112222 -5', 'withdraw 11112222 5000');
+    expect(parsed.accountOutputs.get('11112222')?.transactions).toEqual(['deposit 11112222 1000']);
+    expect(parsed.invalidCommands).toEqual(['deposit 11112222 -5', 'withdraw 11112222 5000']);
+  });
+
+  it('gives each account its own transactions', () => {
+    const { accountOutputs } = run('create checking 11111111 1.0', 'create savings 22222222 1.0', 'deposit 22222222 50', 'deposit 11111111 20', 'nonsense');
+    expect(accountOutputs.get('11111111')?.transactions).toEqual(['deposit 11111111 20']);
+    expect(accountOutputs.get('22222222')?.transactions).toEqual(['deposit 22222222 50']);
   });
 });

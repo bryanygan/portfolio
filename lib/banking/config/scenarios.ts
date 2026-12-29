@@ -39,7 +39,7 @@ export const EXAMPLE_SCENARIOS: Scenario[] = [
       'pass 12',
       'withdraw 22222222 1000'
     ],
-    expectedOutcome: 'CD grows with quarterly compounding, can withdraw after 12 months'
+    expectedOutcome: 'CD compounds four times a month, can withdraw after 12 months'
   },
   {
     id: 'minimum-balance-fee',
@@ -148,6 +148,6 @@ export const ACCOUNT_TYPE_INFO = {
     minBalance: 1000,
     maxBalance: 10000,
     withdrawalLockMonths: 12,
-    description: 'Locked deposit with highest APR, quarterly compounding'
+    description: 'Locked deposit with highest APR, compounded four times a month'
   }
 };
